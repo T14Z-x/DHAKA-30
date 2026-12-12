@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #09090b;
+    color: #fafafa;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer utilities {
+  /* Subtle comic halftone Ben-Day dot canvas */
+  .comic-halftone {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+
+  .comic-halftone-dense {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+
+  /* Bold graphic-novel panel frame with hard ink offset shadow */
+  .comic-panel {
+    border: 2px solid #e4e4e7;
+    box-shadow: 4px 4px 0px #000000, 5px 5px 0px #27272a;
+  }
+
+  .comic-panel-subtle {
+    border: 2px solid #3f3f46;
+    box-shadow: 3px 3px 0px #000000;
+  }
+
+  .comic-panel-danger {
+    border: 2px solid #f59e0b;
+    box-shadow: 4px 4px 0px #000000, 5px 5px 0px rgba(245, 158, 11, 0.45);
+  }
+
+  .comic-btn {
+    border: 2px solid #3f3f46;
+    box-shadow: 3px 3px 0px #000000;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .comic-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px #000000;
+  }
+
+  .comic-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #000000;
+  }
+}
