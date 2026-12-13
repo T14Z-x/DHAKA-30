@@ -6,6 +6,10 @@
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
+  private ambienceOn = false;
+  private rainSource: AudioBufferSourceNode | null = null;
+  private rainGain: GainNode | null = null;
+  private droneTimer: ReturnType<typeof setInterval> | null = null;
 
   private getContext(): AudioContext | null {
     if (this.muted || typeof window === "undefined") return null;
@@ -25,10 +29,125 @@ class SoundEngine {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
+    if (muted) {
+      this.stopAmbienceNodes();
+    } else if (this.ambienceOn) {
+      this.startAmbienceNodes();
+    }
   }
 
   isMuted(): boolean {
     return this.muted;
+  }
+
+  isAmbienceOn(): boolean {
+    return this.ambienceOn;
+  }
+
+  toggleAmbience(): boolean {
+    this.ambienceOn = !this.ambienceOn;
+    if (this.ambienceOn && !this.muted) {
+      this.startAmbienceNodes();
+    } else {
+      this.stopAmbienceNodes();
+    }
+    return this.ambienceOn;
+  }
+
+  private startAmbienceNodes(): void {
+    const ctx = this.getContext();
+    if (!ctx || this.rainSource) return;
+
+    // 3-second seamless pink-tinted rain noise buffer
+    const duration = 3.0;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.95 * b2 + white * 0.048;
+      data[i] = (b0 + b1 + b2 + white * 0.015) * 0.6;
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = 1100;
+
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = 180;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.032, ctx.currentTime + 0.8);
+
+    src.connect(highpass);
+    highpass.connect(lowpass);
+    lowpass.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+
+    this.rainSource = src;
+    this.rainGain = gain;
+
+    // Gentle lo-fi Rhodes-like ambient chord pulse every 4.5s
+    const chords = [
+      [220.0, 261.63, 329.63], // Am
+      [174.61, 220.0, 261.63], // Fmaj
+      [196.0, 246.94, 293.66], // G
+      [164.81, 196.0, 246.94], // Em
+    ];
+    let chordIdx = 0;
+    const playPad = () => {
+      if (this.muted || !this.ambienceOn) return;
+      const c = this.getContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const notes = chords[chordIdx % chords.length];
+      chordIdx += 1;
+      notes.forEach((freq) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0005, now);
+        g.gain.linearRampToValueAtTime(0.011, now + 1.2);
+        g.gain.linearRampToValueAtTime(0.0005, now + 4.2);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 4.3);
+      });
+    };
+    playPad();
+    this.droneTimer = setInterval(playPad, 4500);
+  }
+
+  private stopAmbienceNodes(): void {
+    if (this.droneTimer) {
+      clearInterval(this.droneTimer);
+      this.droneTimer = null;
+    }
+    if (this.rainSource) {
+      try {
+        this.rainSource.stop();
+        this.rainSource.disconnect();
+      } catch {
+        // Ignore already stopped
+      }
+      this.rainSource = null;
+    }
+    if (this.rainGain) {
+      this.rainGain.disconnect();
+      this.rainGain = null;
+    }
   }
 
   /** Subtle tactile card deal / flip whoosh using bandpass-filtered noise */
@@ -67,8 +186,20 @@ class SoundEngine {
     noise.stop(now + duration);
   }
 
+  private vibrate(pattern: number | number[]): void {
+    if (this.muted || typeof navigator === "undefined" || !("vibrate" in navigator)) {
+      return;
+    }
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore unsupported devices
+    }
+  }
+
   /** Crisp ascending harmonic chime for cash/resource gain */
   playCashGain(): void {
+    this.vibrate(15);
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -95,6 +226,7 @@ class SoundEngine {
 
   /** Muted descending tone for cash/resource loss */
   playCashLoss(): void {
+    this.vibrate([25, 30, 25]);
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -119,6 +251,7 @@ class SoundEngine {
 
   /** Subtle double-pulse alert buzz for scam / danger cards */
   playDangerAlert(): void {
+    this.vibrate([20, 40, 20]);
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -149,6 +282,7 @@ class SoundEngine {
 
   /** Warm major chord arpeggio for surviving Day 30 */
   playVictory(): void {
+    this.vibrate([30, 40, 30, 40, 70]);
     const ctx = this.getContext();
     if (!ctx) return;
 

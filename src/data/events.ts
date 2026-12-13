@@ -1,6 +1,10 @@
+import { EVENTS_PACK_2 } from "@/data/eventsPack2";
+import { EVENTS_PACK_3 } from "@/data/eventsPack3";
+import { EVENTS_PACK_4 } from "@/data/eventsPack4";
+import { EVENTS_PACK_5 } from "@/data/eventsPack5";
 import { GameEvent } from "@/types/game";
 
-export const EVENTS: GameEvent[] = [
+const BASE_EVENTS: GameEvent[] = [
   // ============================================================================
   // EARLY PHASE (DAYS 1–10) — 16 Cards
   // ============================================================================
@@ -33,7 +37,8 @@ export const EVENTS: GameEvent[] = [
         delta: { peace: 8, streetSmarts: 10 },
         requiresStreetSmarts: 60,
         freelancerAutoUnlock: true,
-        outcome: "He curses in panic and disconnects. Sweet, free dopamine.",
+        triggersChain: { eventId: "chain_scammer_revenge", delayDays: 3 },
+        outcome: "He curses in panic and disconnects. He won't forget your number.",
       },
     ],
   },
@@ -132,9 +137,17 @@ export const EVENTS: GameEvent[] = [
     choices: [
       {
         id: "eat_street",
-        label: "Devour 3 singaras and a cha (৳60)",
-        delta: { wallet: -60, energy: -6, peace: 10 },
+        label: "Devour 3 singaras & cha (৳60 Gamble)",
+        delta: { wallet: -60, energy: 8, peace: 10 },
         isStreetFood: true,
+        gamble: {
+          chance: 0.65,
+          smartsBonus: true,
+          successDelta: { wallet: -60, energy: 10, peace: 12 },
+          successOutcome: "Fresh batch! Heavenly crunch and zero stomach drama.",
+          failDelta: { wallet: -60, energy: -16, peace: -6 },
+          failOutcome: "Reheated oil ambush! Midnight gastric negotiations ahead.",
+        },
         outcome: "Heavenly crunch now, mild gastric negotiations at midnight.",
       },
       {
@@ -230,7 +243,8 @@ export const EVENTS: GameEvent[] = [
         id: "stay_late",
         label: "Stay late and absorb the rework",
         delta: { wallet: 500, energy: -16, peace: -12 },
-        outcome: "Got a ৳500 dinner allowance and a free migraine.",
+        triggersChain: { eventId: "chain_boss_appraisal", delayDays: 4 },
+        outcome: "Got a ৳500 dinner allowance—and the boss noticed your hustle.",
       },
       {
         id: "push_tomorrow",
@@ -251,10 +265,11 @@ export const EVENTS: GameEvent[] = [
     choices: [
       {
         id: "pay_100",
-        label: "Pay ৳100 to avoid a street scene",
-        delta: { wallet: -100, peace: -6 },
+        label: "Pay ৳100 generously and smile",
+        delta: { wallet: -100, peace: 2 },
         isHaggleOrScamLoss: true,
-        outcome: "You kept the peace, though three bystanders silently judged you.",
+        triggersChain: { eventId: "chain_rickshaw_rescue", delayDays: 5 },
+        outcome: "He beams with gratitude and remembers your face.",
       },
       {
         id: "stand_firm",
@@ -455,8 +470,16 @@ export const EVENTS: GameEvent[] = [
       },
       {
         id: "wade_water",
-        label: "Roll up trousers and wade through",
+        label: "Roll trousers & wade (60% Gamble)",
         delta: { wallet: -40, energy: -16, peace: -10, streetSmarts: 6 },
+        gamble: {
+          chance: 0.6,
+          smartsBonus: true,
+          successDelta: { wallet: -40, energy: -6, peace: 4, streetSmarts: 8 },
+          successOutcome: "Dodged every manhole and saved ৳410 like a Dhaka pro!",
+          failDelta: { wallet: -1200, energy: -18, peace: -14, streetSmarts: 4 },
+          failOutcome: "Splash! Slipped near a curb and ruined your phone charging port.",
+        },
         outcome: "Dodged two open manholes. Your shoes may never recover.",
       },
       {
@@ -506,7 +529,6 @@ export const EVENTS: GameEvent[] = [
     location: "Mirpur DOHS Gate",
     phase: "mid",
     category: "housing",
-    archetypeBias: "bachelor",
     description:
       "The building caretaker slides a handwritten notice under your door: 'Diesel price up. Pay ৳1,200 extra service charge by Friday.'",
     choices: [
@@ -520,7 +542,8 @@ export const EVENTS: GameEvent[] = [
         id: "unite_tenants",
         label: "Rally floor neighbors to push back",
         delta: { wallet: -500, energy: -8, peace: 6, streetSmarts: 8 },
-        outcome: "United front forced him down to ৳500. Collective bargaining works.",
+        triggersChain: { eventId: "chain_caretaker_cutoff", delayDays: 3 },
+        outcome: "United front forced him down to ৳500—he glares daggers at you.",
       },
     ],
   },
@@ -735,7 +758,8 @@ export const EVENTS: GameEvent[] = [
         id: "attend_gift",
         label: "Drop ৳1,000 envelope & feast on kacchi",
         delta: { wallet: -1000, energy: 12, peace: 12 },
-        outcome: "Two plates of mutton kacchi and three glasses of borhani. Worth it.",
+        triggersChain: { eventId: "chain_friend_lifeline", delayDays: 4 },
+        outcome: "Two plates of mutton kacchi—and your friend owes you one.",
       },
       {
         id: "send_excuse",
@@ -949,7 +973,6 @@ export const EVENTS: GameEvent[] = [
     location: "Uttara Sector 11",
     phase: "late",
     category: "housing",
-    archetypeBias: "bachelor",
     description:
       "On Day 25, the landlord calls demanding ৳2,000 extra for 'stairwell repainting'—even though the stairs haven't seen paint since 2016.",
     choices: [
@@ -1092,7 +1115,8 @@ export const EVENTS: GameEvent[] = [
         id: "take_gig",
         label: "Grind through it for ৳2,500 cash",
         delta: { wallet: 2500, energy: -16, peace: -6 },
-        outcome: "Cash hits your bKash at 2 AM. Payday suddenly looks reachable.",
+        triggersChain: { eventId: "chain_startup_equity", delayDays: 3 },
+        outcome: "Cash hits bKash at 2 AM—and the founder wants to talk next week.",
       },
       {
         id: "decline_rest",
@@ -1368,4 +1392,381 @@ export const EVENTS: GameEvent[] = [
       },
     ],
   },
+
+  // ============================================================================
+  // NEW DEEP CONSEQUENTIAL STORY CHAINS (7 Cards — Karma, Rivalry & 3-Step Arcs)
+  // ============================================================================
+  {
+    id: "chain_scammer_revenge",
+    title: "CONSEQUENCE: The Scammer Returns",
+    location: "Caller ID Spoof",
+    phase: "early",
+    category: "chain",
+    isDanger: true,
+    isChainOnly: true,
+    description:
+      "The bKash scammer you mocked is back with a spoofed '16247' call knowing your real name! He's trying a social-engineering ambush.",
+    choices: [
+      {
+        id: "record_expose",
+        label: "Record call & tip cyber-crime desk",
+        delta: { wallet: 1200, peace: 12, streetSmarts: 12 },
+        gamble: {
+          chance: 0.7,
+          smartsBonus: true,
+          successDelta: { wallet: 1500, peace: 14, streetSmarts: 12 },
+          successOutcome: "Viral audio clip! A tech page pays ৳1,500 to feature your scam bust.",
+          failDelta: { peace: -10, streetSmarts: 8 },
+          failOutcome: "He hung up before you hit record, leaving your pulse racing.",
+        },
+        outcome: "You outplayed him twice in one week.",
+      },
+      {
+        id: "silent_block",
+        label: "Hang up instantly and block the range",
+        delta: { peace: 6, streetSmarts: 6 },
+        outcome: "Zero drama, zero taka lost. Clean discipline.",
+      },
+    ],
+  },
+  {
+    id: "chain_rickshaw_rescue",
+    title: "KARMA: The Rickshaw Mama Remembers!",
+    location: "Dhanmondi Rainstorm",
+    phase: "mid",
+    category: "chain",
+    isChainOnly: true,
+    description:
+      "Stranded in a sudden downpour with zero rides available, the same rickshaw mama you paid generously stops right beside you: 'Uthen mama, aajke bhara lagbe na!'",
+    choices: [
+      {
+        id: "accept_karma_ride",
+        label: "Hop on & buy him hot cha at the stop",
+        delta: { wallet: -40, energy: 14, peace: 18, streetSmarts: 6 },
+        outcome: "Shortcut through dry alleys. Dhaka kindness hits different!",
+      },
+      {
+        id: "insist_pay_fair",
+        label: "Take the ride & slip ৳100 in his pocket",
+        delta: { wallet: -100, energy: 12, peace: 20, streetSmarts: 8 },
+        grantsItem: "orsaline",
+        outcome: "He hands you a dry Orsaline packet from his seat box. Pure gold.",
+      },
+    ],
+  },
+  {
+    id: "chain_boss_appraisal",
+    title: "CONSEQUENCE: Boss Noticed Your Hustle",
+    location: "Gulshan Corner Office",
+    phase: "mid",
+    category: "chain",
+    isChainOnly: true,
+    description:
+      "Because you stayed late on that 5:55 PM sync, your boss offers a ৳4,000 spot bonus—IF you lead this weekend's urgent client pitch.",
+    choices: [
+      {
+        id: "lead_pitch",
+        label: "Take the pitch & chase the ৳4,000 bonus",
+        delta: { wallet: 2000, energy: -18, peace: -8 },
+        triggersChain: { eventId: "chain_burnout_payoff", delayDays: 3 },
+        outcome: "Half paid upfront, weekend gone. Let's see if the pitch lands.",
+      },
+      {
+        id: "take_comp_day",
+        label: "Decline weekend work; ask for Monday off",
+        delta: { energy: 14, peace: 12, streetSmarts: 4 },
+        outcome: "Boss respects the boundary. You got a rare three-day weekend.",
+      },
+    ],
+  },
+  {
+    id: "chain_burnout_payoff",
+    title: "ARC FINALE: Pitch Day Verdict",
+    location: "Boardroom 4B",
+    phase: "mid",
+    category: "chain",
+    isChainOnly: true,
+    description:
+      "Your weekend pitch goes live in front of the VP. Exhaustion is hitting hard, but a strong close means a massive payout.",
+    choices: [
+      {
+        id: "all_in_pitch",
+        label: "Deliver the bold pitch (70% Gamble)",
+        delta: { wallet: 4500, peace: 14 },
+        gamble: {
+          chance: 0.7,
+          smartsBonus: true,
+          successDelta: { wallet: 5000, peace: 16, streetSmarts: 8 },
+          successOutcome: "Standing ovation! Instant ৳5,000 bonus hits your account.",
+          failDelta: { wallet: 1000, energy: -10, peace: -12 },
+          failOutcome: "Voice cracked on slide 4. Small ৳1,000 stipend, brutal fatigue.",
+        },
+        outcome: "You nailed the pitch and secured the bonus!",
+      },
+      {
+        id: "play_safe_slides",
+        label: "Keep it safe & collect the ৳2,000 remainder",
+        delta: { wallet: 2000, energy: -4, peace: 8 },
+        outcome: "Solid delivery, guaranteed ৳2,000, zero heart attack.",
+      },
+    ],
+  },
+  {
+    id: "chain_caretaker_cutoff",
+    title: "CONSEQUENCE: Caretaker's Petty Revenge",
+    location: "6th Floor Bathroom",
+    phase: "mid",
+    category: "chain",
+    isDanger: true,
+    isChainOnly: true,
+    description:
+      "Ever since you rallied tenants against the generator hike, your floor's water pump 'mysteriously' shuts off right at 8 AM.",
+    choices: [
+      {
+        id: "call_landlord_direct",
+        label: "Call the landlord directly with video proof",
+        delta: { peace: 8, streetSmarts: 10 },
+        outcome: "Landlord scolded him in 3 minutes. Water roars back on!",
+      },
+      {
+        id: "bribe_peace",
+        label: "Slip caretaker ৳300 for 'pump maintenance'",
+        delta: { wallet: -300, energy: -4, peace: 2 },
+        outcome: "Annoying tax, yet the shower works before your meeting.",
+      },
+    ],
+  },
+  {
+    id: "chain_friend_lifeline",
+    title: "KARMA: Your Friend's Payback",
+    location: "WhatsApp Voice Note",
+    phase: "late",
+    category: "chain",
+    isChainOnly: true,
+    description:
+      "The friend whose wedding you attended just landed a corporate agency deal and refers YOU for a quick 2-hour consulting call.",
+    choices: [
+      {
+        id: "take_referral",
+        label: "Do the 2-hour call for ৳3,200 cash",
+        delta: { wallet: 3200, energy: -8, peace: 10 },
+        outcome: "Good karma pays better interest than any bank in Dhaka.",
+      },
+      {
+        id: "referral_and_coffee",
+        label: "Do the call & grab free lunch with him",
+        delta: { wallet: 2600, energy: 10, peace: 14 },
+        outcome: "Cash, free biryani, and a loyal Dhaka ally.",
+      },
+    ],
+  },
+  {
+    id: "chain_startup_equity",
+    title: "CONSEQUENCE: Startup Launch Day",
+    location: "Banani Co-working",
+    phase: "late",
+    category: "chain",
+    isChainOnly: true,
+    description:
+      "The pitch deck you fixed at 2 AM helped the startup close seed funding! The founder offers ৳2,500 guaranteed OR a risky launch-bonus gamble.",
+    choices: [
+      {
+        id: "gamble_launch_bonus",
+        label: "Bet on launch bonus (60% for ৳6,000)",
+        delta: { wallet: 6000, peace: 15 },
+        gamble: {
+          chance: 0.6,
+          smartsBonus: true,
+          successDelta: { wallet: 6000, peace: 16, streetSmarts: 8 },
+          successOutcome: "Investor signed! ৳6,000 wired straight to your wallet!",
+          failDelta: { wallet: 500, peace: -10 },
+          failOutcome: "Deal delayed to next quarter. Only got a ৳500 coffee voucher.",
+        },
+        outcome: "Huge startup payday!",
+      },
+      {
+        id: "take_safe_2500",
+        label: "Take guaranteed ৳2,500 cash right now",
+        delta: { wallet: 2500, peace: 8 },
+        outcome: "Bird in hand beats startup promises every single time.",
+      },
+    ],
+  },
+
+  // ============================================================================
+  // GUARANTEED BOSS DAYS (DAY 10, DAY 20, DAY 30)
+  // ============================================================================
+  {
+    id: "boss_day10_rent",
+    title: "BOSS DAY 10: Rent & Utility Reckoning",
+    location: "Landlord's Ground Floor",
+    phase: "early",
+    category: "housing",
+    isBoss: true,
+    bossDay: 10,
+    isDanger: true,
+    description:
+      "The 10th is here. Rent, gas, water, and service charges are due today—and the landlord is tapping his pen impatiently at the gate.",
+    choices: [
+      {
+        id: "pay_full_rent",
+        label: "Pay the full ৳4,500 bill cleanly",
+        delta: { wallet: -4500, peace: 8 },
+        outcome: "Big dent in the wallet, but your roof is 100% secure.",
+      },
+      {
+        id: "negotiate_split",
+        label: "Negotiate half now, half later (60% Gamble)",
+        delta: { wallet: -2400, peace: -6 },
+        gamble: {
+          chance: 0.6,
+          smartsBonus: true,
+          successDelta: { wallet: -2400, peace: 2, streetSmarts: 8 },
+          successOutcome: "Smooth talk worked! He agreed to take ৳2,400 for now.",
+          failDelta: { wallet: -4500, peace: -14 },
+          failOutcome: "He lectured you for 20 minutes and still took the full ৳4,500.",
+        },
+        outcome: "Bought breathing room for the mid-month stretch.",
+      },
+      {
+        id: "borrow_short_term",
+        label: "Pay ৳2,800 & hustle a brutal night shift",
+        delta: { wallet: -2800, energy: -16, peace: -8, streetSmarts: 6 },
+        outcome: "Exhausting evening, yet you preserved ৳1,700 of liquidity.",
+      },
+    ],
+  },
+  {
+    id: "boss_day15_living",
+    title: "DAY 15: Mid-Month Bazar & Bills",
+    location: "Karwan Bazar & Utility App",
+    phase: "mid",
+    category: "housing",
+    bossDay: 15,
+    description:
+      "Halfway through the month! Groceries, internet, gas, and daily transport costs have piled up. Choose your living budget for the next 10 days.",
+    choices: [
+      {
+        id: "living_austerity",
+        label: "Strict Dal-Bhat & Bus budget (৳1,100)",
+        delta: { wallet: -1100, energy: -10, peace: -8 },
+        outcome: "Lean survival mode. Wallet breathes easier, stomach grumbles.",
+      },
+      {
+        id: "living_balanced",
+        label: "Balanced groceries & utilities (৳2,200)",
+        delta: { wallet: -2200, energy: 6, peace: 4 },
+        outcome: "Proper meals and paid WiFi. Solid mid-month footing.",
+      },
+      {
+        id: "living_comfort",
+        label: "Full comfort: AC, good food & cabs (৳3,400)",
+        delta: { wallet: -3400, energy: 16, peace: 14 },
+        outcome: "Felt like a Gulshan millionaire for a week. Wallet took a hit.",
+      },
+    ],
+  },
+  {
+    id: "boss_day25_living",
+    title: "DAY 25: Month-End Living Reckoning",
+    location: "Mess / Flat Account",
+    phase: "late",
+    category: "housing",
+    bossDay: 25,
+    description:
+      "Five days to payday! Meal bills, water jars, laundry, and mobile data are due right now. How hard are you tightening the belt?",
+    choices: [
+      {
+        id: "late_austerity",
+        label: "Survival eggs & walking everywhere (৳950)",
+        delta: { wallet: -950, energy: -12, peace: -8 },
+        outcome: "Brutal five-day stretch ahead, but your wallet stays alive.",
+      },
+      {
+        id: "late_balanced",
+        label: "Pay standard mess & data bills (৳1,900)",
+        delta: { wallet: -1900, energy: 6, peace: 6 },
+        outcome: "All dues cleared cleanly. Final sprint to Day 30 begins!",
+      },
+    ],
+  },
+  {
+    id: "boss_day20_crisis",
+    title: "BOSS DAY 20: The Great Dhaka Gridlock",
+    location: "Mohakhali to Mirpur",
+    phase: "mid",
+    category: "weather",
+    isBoss: true,
+    bossDay: 20,
+    isDanger: true,
+    description:
+      "Monsoon cloudburst, VIP roadblock, and a 4-hour citywide standstill hit at once. Every street is waist-deep and surge fares are 4x.",
+    choices: [
+      {
+        id: "premium_escape",
+        label: "Pay ৳2,200 private carpool out of chaos",
+        delta: { wallet: -2200, energy: 4, peace: 10 },
+        outcome: "Brutally expensive escape, but you stayed dry and sane.",
+      },
+      {
+        id: "alley_dash",
+        label: "Navigate flooded alleys on foot (55% Gamble)",
+        delta: { wallet: -200, energy: -18, peace: -8 },
+        gamble: {
+          chance: 0.55,
+          smartsBonus: true,
+          successDelta: { wallet: -200, energy: -10, peace: 8, streetSmarts: 10 },
+          successOutcome: "Found a dry shortcut through Tejgaon! True Dhaka navigator.",
+          failDelta: { wallet: -1000, energy: -24, peace: -16 },
+          failOutcome: "Dead-end alley, ruined shoes, soaked phone, and bruised ankle.",
+        },
+        outcome: "Brutal trek, survived the worst night of the month.",
+      },
+      {
+        id: "camp_friends_place",
+        label: "Crash at a friend's flat & split dinner (৳950)",
+        delta: { wallet: -950, energy: 6, peace: 10 },
+        outcome: "Khichuri, dry towels, and waiting out the storm like a pro.",
+      },
+    ],
+  },
+  {
+    id: "boss_day30_payday",
+    title: "BOSS DAY 30: The Final Payday Hurdle",
+    location: "Dhaka City · 11:00 PM",
+    phase: "late",
+    category: "work",
+    isBoss: true,
+    bossDay: 30,
+    description:
+      "Payday SMS lands at midnight! One final Dhaka test stands in your way: a sudden emergency home-utility top-up vs. a celebratory night out.",
+    choices: [
+      {
+        id: "play_smart_finish",
+        label: "Pay ৳900 utility, lock doors & wait for midnight",
+        delta: { wallet: -900, energy: 4, peace: 10 },
+        outcome: "12:00 AM! 'Salary Credited' SMS chimes. YOU SURVIVED DHAKA!",
+      },
+      {
+        id: "bold_celebration",
+        label: "Treat yourself to victory kacchi (৳1,500)",
+        delta: { wallet: -1500, energy: 14, peace: 20 },
+        outcome: "Mutton kacchi at midnight as the salary alert lights up your screen!",
+      },
+      {
+        id: "zero_spend_clutch",
+        label: "Spend ৳0 and endure the heat till midnight",
+        delta: { energy: -14, peace: -8, streetSmarts: 8 },
+        outcome: "Pure survival grit. Not a single extra taka left your pocket!",
+      },
+    ],
+  },
+];
+
+export const EVENTS: GameEvent[] = [
+  ...BASE_EVENTS,
+  ...EVENTS_PACK_2,
+  ...EVENTS_PACK_3,
+  ...EVENTS_PACK_4,
+  ...EVENTS_PACK_5,
 ];

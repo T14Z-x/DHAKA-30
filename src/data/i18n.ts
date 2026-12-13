@@ -36,6 +36,29 @@ export interface UiStrings {
   sfxLoss: string;
   sfxNeutral: string;
   sfxScamDodged: string;
+  sfxLucky: string;
+  sfxBusted: string;
+  bossBadge: string;
+  bossCountdown: (days: number) => string;
+  flowBadge: string;
+  gambleLabel: (pct: number) => string;
+  pitstopTitle: string;
+  pitstopSubtitle: string;
+  pitstopSkip: string;
+  pitstopOwned: string;
+  pitstopFull: string;
+  pocketEmpty: string;
+  stickerBookTitle: string;
+  newStickerBanner: string;
+  secretHeroUnlocked: string;
+  lockedHeroHint: string;
+  dailyStreakLabel: (n: number) => string;
+  hudQuips: {
+    good: string[];
+    bad: string[];
+    scamDodged: string[];
+    boss: string[];
+  };
   archetypes: Record<
     ArchetypeId,
     {
@@ -84,14 +107,16 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     subtitle:
       "Survive 30 days in Dhaka without letting Wallet, Energy, or Mental Peace hit zero.",
     modes: {
-      standard: { label: "Standard", meta: "30 Days" },
+      standard: { label: "Story Run", meta: "30 Days" },
       daily: { label: "Daily Seed", meta: "" },
-      sprint: { label: "Salary Sprint", meta: "Day 21 · ৳3.5k" },
+      sprint: { label: "10d Sprint", meta: "Day 21 · ৳3.5k" },
+      free: { label: "Free Run", meta: "Custom Hero" },
     },
     startButtons: {
-      standard: "START DAY 1 OF 30",
+      standard: "START STORY RUN (DAY 1)",
       daily: "START DAILY CHALLENGE",
-      sprint: "START SALARY SPRINT (DAY 21)",
+      sprint: "START 10-DAY SPRINT",
+      free: "START FREE RUN (CUSTOM)",
     },
     dayLabel: "DAY",
     meters: {
@@ -131,6 +156,29 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     sfxLoss: "OUCH!",
     sfxNeutral: "SURVIVED",
     sfxScamDodged: "DODGED!",
+    sfxLucky: "LUCKY!",
+    sfxBusted: "BUSTED!",
+    bossBadge: "BOSS DAY",
+    bossCountdown: (d) => `BOSS IN ${d}D`,
+    flowBadge: "DHAKA FLOW",
+    gambleLabel: (pct) => `${pct}% LUCK`,
+    pitstopTitle: "NEW MARKET PITSTOP",
+    pitstopSubtitle: "Stock up before the next stretch (Max 3 pocket slots)",
+    pitstopSkip: "Skip & Save Cash",
+    pitstopOwned: "OWNED",
+    pitstopFull: "POCKET FULL",
+    pocketEmpty: "Empty",
+    stickerBookTitle: "DHAKA STICKER BOOK",
+    newStickerBanner: "NEW STICKER UNLOCKED!",
+    secretHeroUnlocked: "SECRET HERO UNLOCKED: TARIQ (PURAN DHAKA HEIR)!",
+    lockedHeroHint: "Survive Day 30 once to unlock",
+    dailyStreakLabel: (n) => `${n}D STREAK`,
+    hudQuips: {
+      good: ["Easy!", "Smooth!", "Payday soon!", "Boss move!"],
+      bad: ["Traffic again?!", "My wallet...", "Dhur!", "Need cha..."],
+      scamDodged: ["Not today!", "Nice try!", "Scam proof!"],
+      boss: ["Here we go...", "Hold tight!", "Big day!"],
+    },
     archetypes: {
       bachelor: {
         characterName: "Rafi",
@@ -155,6 +203,70 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
         perkTitle: "Scam Radar",
         perkDescription: "Auto-unlocks hidden counter-moves on phishing & MFS scams.",
         drawbackDescription: "Lower starting Energy & delayed client payout events.",
+      },
+      bcs: {
+        characterName: "Sajjad",
+        name: "The BCS Aspirant",
+        subtitle: "Nilkhet Guidebook Veteran",
+        perkTitle: "Encyclopedia Brain",
+        perkDescription: "Starts at 80% Smarts—unlocks hidden moves & -25% scam loss.",
+        drawbackDescription: "Tightest budget (৳7k) & -3% Peace on relatives/social cards.",
+      },
+      doctor: {
+        characterName: "Dr. Mim",
+        name: "The Intern Doctor",
+        subtitle: "36-Hour Ward Survivor",
+        perkTitle: "Medical Immunity",
+        perkDescription: "Starts with free Orsaline-N & immune to street-food Energy hits.",
+        drawbackDescription: "Starts at 55% Energy & -3% extra Energy on work shifts.",
+      },
+      rider: {
+        characterName: "Kamal",
+        name: "The Ride-Share Hustler",
+        subtitle: "Dhaka Alleyway Navigator",
+        perkTitle: "Shortcut Master",
+        perkDescription: "Commute costs -50% & earns +৳150 side-tips on traffic cards.",
+        drawbackDescription: "Monsoon/weather cards cost an extra ৳200 in bike upkeep.",
+      },
+      creator: {
+        characterName: "Farhana",
+        name: "The Content Creator",
+        subtitle: "Banani 11 Reels & Matcha",
+        perkTitle: "Brand Collab",
+        perkDescription: "+5% Peace & 35% chance for +৳1,200 tip on Social/Food cards.",
+        drawbackDescription: "Algorithm anxiety: -3% extra Peace on negative turns.",
+      },
+      founder: {
+        characterName: "Arnob",
+        name: "The Startup Founder",
+        subtitle: "Pitch Decks & Burn Rate",
+        perkTitle: "High-Roller",
+        perkDescription: "All positive cash gains & gamble wins pay +25% extra.",
+        drawbackDescription: "Daily -৳250 burn rate & fragile 50% starting Peace.",
+      },
+      puran_dhaka: {
+        characterName: "Tariq",
+        name: "Puran Dhaka Heir",
+        subtitle: "Nazirabazar Royalty",
+        perkTitle: "Nawab's Charm",
+        perkDescription: "+15% Gamble luck & +5% Peace on Social/Food cards.",
+        drawbackDescription: "Hospitality tax: Social & food costs +20% cash.",
+      },
+      expat: {
+        characterName: "Zayan",
+        name: "Returning Expat",
+        subtitle: "Jet-Lagged Probashi",
+        perkTitle: "Foreign Savings",
+        perkDescription: "Starts with ৳32,000 & +৳1,200 consulting bonus on Work cards.",
+        drawbackDescription: "Tourist Tax: Scams, commute & food cost +30% extra!",
+      },
+      vlogger: {
+        characterName: "Sadia",
+        name: "Food Vlogger",
+        subtitle: "Old-Dhaka Street Critic",
+        perkTitle: "Sponsored Bite",
+        perkDescription: "Food cards give +8% Energy & 40% chance for +৳1,000 tip.",
+        drawbackDescription: "Food Coma: Commute & weather drain -4% extra Energy.",
       },
     },
     defeatReasons: {
@@ -196,14 +308,16 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     subtitle:
       "টাকা, এনার্জি আর মানসিক শান্তি শূন্য না করে ঢাকায় টানা ৩০ দিন টিকে থাকুন।",
     modes: {
-      standard: { label: "স্ট্যান্ডার্ড", meta: "৩০ দিন" },
+      standard: { label: "স্টোরি রান", meta: "৩০ দিন" },
       daily: { label: "ডেইলি চ্যালেঞ্জ", meta: "" },
-      sprint: { label: "মাসশেষ স্প্রিন্ট", meta: "দিন ২১ · ৳৩.৫কে" },
+      sprint: { label: "১০ দিন স্প্রিন্ট", meta: "দিন ২১ · ৳৩.৫কে" },
+      free: { label: "ফ্রি রান", meta: "কাস্টম হিরো" },
     },
     startButtons: {
-      standard: "১ম দিন শুরু করুন",
-      daily: "ডেইলি চ্যালেঞ্জ শুরু করুন",
-      sprint: "মাসশেষ স্প্রিন্ট শুরু (দিন ২১)",
+      standard: "স্টোরি রান শুরু (দিন ১)",
+      daily: "ডেইলি চ্যালেঞ্জ শুরু",
+      sprint: "১০ দিনের স্প্রিন্ট শুরু",
+      free: "ফ্রি রান শুরু (কাস্টম)",
     },
     dayLabel: "দিন",
     meters: {
@@ -243,6 +357,29 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
     sfxLoss: "খাইছে!",
     sfxNeutral: "বাঁচা গেল",
     sfxScamDodged: "ধরা খাইনি!",
+    sfxLucky: "কপাল ভালো!",
+    sfxBusted: "ধরা খাইছে!",
+    bossBadge: "বস ডে",
+    bossCountdown: (d) => `${toBengaliDigits(d)} দিনে বস`,
+    flowBadge: "ঢাকাইয়া ফ্লো",
+    gambleLabel: (pct) => `${toBengaliDigits(pct)}% ভাগ্য`,
+    pitstopTitle: "নিউ মার্কেট পিটস্টপ",
+    pitstopSubtitle: "পরের ধাপের আগে পকেটে জিনিস নিন (সর্বোচ্চ ৩টি)",
+    pitstopSkip: "স্কিপ করে টাকা বাঁচান",
+    pitstopOwned: "আছে",
+    pitstopFull: "পকেট ফুল",
+    pocketEmpty: "খালি",
+    stickerBookTitle: "ঢাকা স্টিকার বুক",
+    newStickerBanner: "নতুন স্টিকার আনলক!",
+    secretHeroUnlocked: "সিক্রেট হিরো আনলক: তারিক (পুরান ঢাকার নবাব)!",
+    lockedHeroHint: "আনলক করতে একবার ৩০ দিন জিতুন",
+    dailyStreakLabel: (n) => `${toBengaliDigits(n)} দিন স্ট্রিক`,
+    hudQuips: {
+      good: ["জোস!", "চিল!", "হয়ে গেছে!", "বস মুভ!"],
+      bad: ["আবার জ্যাম?!", "পকেট শেষ...", "ধুর!", "চা লাগবে..."],
+      scamDodged: ["আজকে না!", "ভালো চেষ্টা!", "ধরা খাইনি!"],
+      boss: ["এবার আসল খেলা!", "ধৈর্য ধরো!", "বড় দিন!"],
+    },
     archetypes: {
       bachelor: {
         characterName: "রাফি",
@@ -267,6 +404,70 @@ export const UI_STRINGS: Record<Language, UiStrings> = {
         perkTitle: "স্ক্যাম রাডার",
         perkDescription: "ফিশিং ও বিকাশ স্ক্যামে গোপন অপশন অটো আনলক হয়।",
         drawbackDescription: "শুরুর এনার্জি কম আর ক্লায়েন্টের পেমেন্ট লেট হয়।",
+      },
+      bcs: {
+        characterName: "সাজ্জাদ",
+        name: "বিসিএস প্রার্থী",
+        subtitle: "নীলক্ষেত গাইডবুক যোদ্ধা",
+        perkTitle: "এনসাইক্লোপিডিয়া ব্রেন",
+        perkDescription: "শুরুতেই ৮০% বুদ্ধি—গোপন অপশন ও স্ক্যামে ২৫% কম ক্ষতি।",
+        drawbackDescription: "পকেটে মাত্র ৳৭,০০০ আর আত্মীয়/আড্ডায় -৩% শান্তি।",
+      },
+      doctor: {
+        characterName: "ডা. মিম",
+        name: "ইন্টার্ন ডাক্তার",
+        subtitle: "৩৬ ঘণ্টা ওয়ার্ড শিফট",
+        perkTitle: "মেডিকেল ইমিউনিটি",
+        perkDescription: "ফ্রি ওরস্যালাইন নিয়ে শুরু ও স্ট্রিট ফুডে এনার্জি কমে না।",
+        drawbackDescription: "শুরুর এনার্জি মাত্র ৫৫% ও কাজের কার্ডে -৩% এনার্জি।",
+      },
+      rider: {
+        characterName: "কামাল",
+        name: "রাইড-শেয়ার রাইডার",
+        subtitle: "ঢাকার শর্টকাট মাস্টার",
+        perkTitle: "শর্টকাট মাস্টার",
+        perkDescription: "যাতায়াত খরচ -৫০% ও জ্যাম কার্ডে +৳১৫০ সাইড-টিপ।",
+        drawbackDescription: "বৃষ্টি/আবহাওয়া কার্ডে বাইক খরচে অতিরিক্ত -৳২০০।",
+      },
+      creator: {
+        characterName: "ফারহানা",
+        name: "কনটেন্ট ক্রিয়েটর",
+        subtitle: "বনানী ১১ রিলস ও ম্যাচা",
+        perkTitle: "ব্র্যান্ড কোলাব",
+        perkDescription: "আড্ডা/খাবারে +৫% শান্তি ও ৩৫% চান্সে +৳১,২০০ কোলাব টিপ।",
+        drawbackDescription: "খারাপ ফলাফলে অ্যালগরিদম চাপে অতিরিক্ত -৩% শান্তি।",
+      },
+      founder: {
+        characterName: "অর্ণব",
+        name: "স্টার্টআপ ফাউন্ডার",
+        subtitle: "পিচ ডেক ও বার্ন রেট",
+        perkTitle: "হাই-রোলার",
+        perkDescription: "সব ক্যাশ আয় ও ভাগ্য-রোল জয়ে +২৫% অতিরিক্ত টাকা।",
+        drawbackDescription: "প্রতিদিন -৳২৫০ বার্ন রেট ও শুরুর শান্তি মাত্র ৫০%।",
+      },
+      puran_dhaka: {
+        characterName: "তারিক",
+        name: "পুরান ঢাকার নবাব",
+        subtitle: "নাজিরাবাজার রয়্যালটি",
+        perkTitle: "নবাবি লাক",
+        perkDescription: "ভাগ্য-রোলে +১৫% বেশি চান্স আর আড্ডা/খাবারে +৫% শান্তি।",
+        drawbackDescription: "আপ্যায়ন ট্যাক্স: খাবার ও আড্ডায় ২০% বেশি খরচ।",
+      },
+      expat: {
+        characterName: "জায়ান",
+        name: "প্রবাসী রিটার্নি",
+        subtitle: "বিদেশ ফেরত ঢাকাইয়া",
+        perkTitle: "ডলার সেভিংস",
+        perkDescription: "শুরুতেই ৳৩২,০০০ ও কাজের কার্ডে +৳১,২০০ কনসাল্টিং বোনাস।",
+        drawbackDescription: "ট্যুরিস্ট ট্যাক্স: স্ক্যাম, যাতায়াত ও খাবারে ৩০% বেশি খরচ!",
+      },
+      vlogger: {
+        characterName: "সাদিয়া",
+        name: "ফুড ভ্লগার",
+        subtitle: "পুরান ঢাকা ফুড রিভিউয়ার",
+        perkTitle: "স্পন্সরড বাইট",
+        perkDescription: "খাবারের কার্ডে +৮% এনার্জি ও ৪০% চান্সে +৳১,০০০ টিপ!",
+        drawbackDescription: "ফুড কোমা: যাতায়াত ও আবহাওয়ায় অতিরিক্ত -৪% এনার্জি।",
       },
     },
     defeatReasons: {

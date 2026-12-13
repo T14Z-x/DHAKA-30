@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArchetypeId, EventCategory } from "@/types/game";
+import { ArchetypeId, CustomAvatarConfig, EventCategory } from "@/types/game";
 
 export type PortraitMood = "normal" | "stressed" | "hyped";
 
@@ -29,6 +29,18 @@ export function PlayerPortrait({
       ? "#F59E0B"
       : archetypeId === "corporate"
       ? "#38BDF8"
+      : archetypeId === "bcs"
+      ? "#34D399"
+      : archetypeId === "doctor"
+      ? "#F472B6"
+      : archetypeId === "rider"
+      ? "#FB923C"
+      : archetypeId === "creator"
+      ? "#E879F9"
+      : archetypeId === "founder"
+      ? "#60A5FA"
+      : archetypeId === "puran_dhaka"
+      ? "#FACC15"
       : "#A78BFA";
 
   if (archetypeId === "bachelor") {
@@ -177,6 +189,201 @@ export function PlayerPortrait({
     );
   }
 
+  if (archetypeId === "bcs") {
+    // Sajjad: Round thick glasses, collared shirt, dark study circles, determined mouth
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Sajjad - BCS Aspirant">
+        <rect width="96" height="96" rx="10" fill="#141816" />
+        <path d="M0 70L96 50V96H0V70Z" fill={accent} fillOpacity="0.18" />
+        <path d="M16 96C18 76 30 68 48 68C66 68 78 76 80 96H16Z" fill="#334155" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M40 68L48 80L56 68" fill="#E2E8F0" stroke="#09090B" strokeWidth="2.5" strokeLinejoin="round" />
+        <rect x="41" y="57" width="14" height="13" rx="4" fill="#CFA07A" stroke="#09090B" strokeWidth="3" />
+        <path d="M29 41C29 27 37 19 48 19C59 19 67 27 67 41C67 54 59 63 48 63C37 63 29 54 29 41Z" fill="#DFB18B" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M27 36C27 21 36 14 48 14C60 14 69 21 69 36C64 28 57 25 48 25C39 25 32 28 27 36Z" fill="#09090B" />
+        <circle cx="39" cy="42" r="6.5" fill="#FAFAFA" fillOpacity="0.18" stroke="#09090B" strokeWidth="2.8" />
+        <circle cx="57" cy="42" r="6.5" fill="#FAFAFA" fillOpacity="0.18" stroke="#09090B" strokeWidth="2.8" />
+        <path d="M45.5 42H50.5" stroke="#09090B" strokeWidth="2.6" />
+        <circle cx="39" cy="42" r="2" fill="#09090B" />
+        <circle cx="57" cy="42" r="2" fill="#09090B" />
+        <path d="M42 54H54" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (archetypeId === "doctor") {
+    // Dr. Mim: White lab coat, stethoscope around neck, calm sharp eyes
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Dr. Mim - Intern Doctor">
+        <rect width="96" height="96" rx="10" fill="#1A1519" />
+        <path d="M0 68L96 48V96H0V68Z" fill={accent} fillOpacity="0.18" />
+        <path d="M14 96C17 75 30 68 48 68C66 68 79 75 82 96H14Z" fill="#FAFAFA" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M40 68L48 92L56 68" fill="#0284C7" stroke="#09090B" strokeWidth="2.5" />
+        {/* Stethoscope */}
+        <path d="M35 69C33 82 40 88 48 88C56 88 63 82 61 69" stroke="#18181B" strokeWidth="3.5" strokeLinecap="round" />
+        <circle cx="62" cy="84" r="4" fill="#94A3B8" stroke="#09090B" strokeWidth="2" />
+        <path d="M24 38C22 52 24 68 30 74H66C72 68 74 52 72 38C70 20 60 14 48 14C36 14 26 20 24 38Z" fill="#09090B" />
+        <rect x="42" y="57" width="12" height="12" rx="4" fill="#DDA97E" stroke="#09090B" strokeWidth="3" />
+        <path d="M30 42C30 28 38 21 48 21C58 21 66 28 66 42C66 54 58 62 48 62C38 62 30 54 30 42Z" fill="#E9BA94" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M29 36C31 24 39 19 49 19C60 19 66 25 66 36C60 28 52 26 42 28C36 29 32 32 29 36Z" fill="#09090B" />
+        <circle cx="40" cy="42" r="2.2" fill="#09090B" />
+        <circle cx="56" cy="42" r="2.2" fill="#09090B" />
+        <path d="M42 53C46 56 51 56 54 53" stroke="#09090B" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (archetypeId === "rider") {
+    // Kamal: Moto jacket, helmet pushed on head with visor, confident street grin
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kamal - Ride-Share Hustler">
+        <rect width="96" height="96" rx="10" fill="#1C1612" />
+        <path d="M0 66L96 46V96H0V66Z" fill={accent} fillOpacity="0.2" />
+        <path d="M15 96C18 76 30 68 48 68C66 68 78 76 81 96H15Z" fill="#27272A" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M48 68V96" stroke={accent} strokeWidth="4" />
+        <rect x="41" y="57" width="14" height="13" rx="4" fill="#C68E5E" stroke="#09090B" strokeWidth="3" />
+        <path d="M29 42C29 28 37 21 48 21C59 21 67 28 67 42C67 54 59 63 48 63C37 63 29 54 29 42Z" fill="#D49B6A" stroke="#09090B" strokeWidth="3.5" />
+        {/* Helmet Dome */}
+        <path d="M24 37C24 20 34 11 48 11C62 11 72 20 72 37C65 31 57 29 48 29C39 29 31 31 24 37Z" fill={accent} stroke="#09090B" strokeWidth="3.5" />
+        <rect x="30" y="20" width="36" height="9" rx="4" fill="#18181B" stroke="#09090B" strokeWidth="2.5" />
+        <circle cx="40" cy="43" r="2.3" fill="#09090B" />
+        <circle cx="56" cy="43" r="2.3" fill="#09090B" />
+        <path d="M40 53C45 58 53 57 57 52" stroke="#09090B" strokeWidth="2.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (archetypeId === "creator") {
+    // Farhana: Trendy oversized shades, stylish jacket, ring-light sparkle
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Farhana - Content Creator">
+        <rect width="96" height="96" rx="10" fill="#1B131E" />
+        <path d="M0 64L96 42V96H0V64Z" fill={accent} fillOpacity="0.22" />
+        <path d="M15 96C18 76 30 68 48 68C66 68 78 76 81 96H15Z" fill="#EC4899" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M23 38C21 54 23 70 30 76H66C73 70 75 54 73 38C71 19 60 13 48 13C36 13 25 19 23 38Z" fill="#18181B" />
+        <rect x="42" y="57" width="12" height="12" rx="4" fill="#DDA97E" stroke="#09090B" strokeWidth="3" />
+        <path d="M30 42C30 28 38 21 48 21C58 21 66 28 66 42C66 54 58 62 48 62C38 62 30 54 30 42Z" fill="#EBBF99" stroke="#09090B" strokeWidth="3.5" />
+        {/* Oversized Chic Shades */}
+        <rect x="30" y="36" width="16" height="11" rx="4" fill="#09090B" stroke={accent} strokeWidth="2.2" />
+        <rect x="50" y="36" width="16" height="11" rx="4" fill="#09090B" stroke={accent} strokeWidth="2.2" />
+        <path d="M46 40H50" stroke={accent} strokeWidth="2.2" />
+        <path d="M42 53C46 57 52 57 55 52" stroke="#BE185D" strokeWidth="2.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (archetypeId === "founder") {
+    // Arnob: Black turtleneck/hoodie, sharp founder brows, intense focus
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Arnob - Startup Founder">
+        <rect width="96" height="96" rx="10" fill="#11151C" />
+        <path d="M0 68L96 44V96H0V68Z" fill={accent} fillOpacity="0.2" />
+        <path d="M14 96C17 75 30 67 48 67C66 67 79 75 82 96H14Z" fill="#09090B" stroke="#27272A" strokeWidth="3" />
+        <rect x="39" y="58" width="18" height="14" rx="4" fill="#09090B" stroke="#27272A" strokeWidth="2.5" />
+        <path d="M29 41C29 27 37 19 48 19C59 19 67 27 67 41C67 54 59 62 48 62C37 62 29 54 29 41Z" fill="#E0B18B" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M27 36C27 21 36 13 49 13C62 13 70 22 69 36C64 26 55 23 45 24C37 25 31 28 27 36Z" fill="#09090B" />
+        <path d="M35 37L44 39" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M61 37L52 39" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="40" cy="43" r="2.2" fill="#09090B" />
+        <circle cx="56" cy="43" r="2.2" fill="#09090B" />
+        <path d="M41 54C46 52 51 52 55 54" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (archetypeId === "expat") {
+    // Zayan: Returning Expat — denim bomber jacket, passport lanyard, cool shades, polite confused smile
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Zayan - Returning Expat">
+        <rect width="96" height="96" rx="10" fill="#0F172A" />
+        <path d="M0 64L96 42V96H0V64Z" fill="#38BDF8" fillOpacity="0.22" />
+        {/* Denim Jacket + White Tee */}
+        <path d="M14 96C17 75 30 67 48 67C66 67 79 75 82 96H14Z" fill="#1D4ED8" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M38 68L48 96L58 68H38Z" fill="#FAFAFA" stroke="#09090B" strokeWidth="2.5" />
+        {/* Neck & Face */}
+        <rect x="41" y="57" width="14" height="12" rx="4" fill="#D9A377" stroke="#09090B" strokeWidth="3" />
+        <path d="M29 41C29 27 37 19 48 19C59 19 67 27 67 41C67 54 59 62 48 62C37 62 29 54 29 41Z" fill="#E8B890" stroke="#09090B" strokeWidth="3.5" />
+        {/* Styled Fade Hair */}
+        <path d="M27 36C27 20 36 12 49 12C62 12 70 20 69 35C63 26 54 22 44 23C36 24 31 28 27 36Z" fill="#18181B" />
+        {/* Cool Travel Shades */}
+        <rect x="31" y="36" width="15" height="10" rx="3" fill="#0EA5E9" stroke="#09090B" strokeWidth="2.5" />
+        <rect x="50" y="36" width="15" height="10" rx="3" fill="#0EA5E9" stroke="#09090B" strokeWidth="2.5" />
+        <path d="M46 40H50" stroke="#09090B" strokeWidth="2.5" />
+        {/* Confident Expat Grin */}
+        <path d="M41 53C45 57 51 57 55 53" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (archetypeId === "vlogger") {
+    // Sadia: Old-Dhaka Food Vlogger — warm scarf/hijab, glowing smile, clip-on vlog mic
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Sadia - Food Vlogger">
+        <rect width="96" height="96" rx="10" fill="#1F1215" />
+        <path d="M0 64L96 42V96H0V64Z" fill="#F59E0B" fillOpacity="0.22" />
+        {/* Warm Mustard Kurti + Scarf */}
+        <path d="M14 96C17 75 30 67 48 67C66 67 79 75 82 96H14Z" fill="#D97706" stroke="#09090B" strokeWidth="3.5" />
+        {/* Stylish Scarf Wrap */}
+        <path d="M23 42C22 22 33 13 48 13C63 13 74 22 73 42C73 60 66 72 48 74C30 72 23 60 23 42Z" fill="#BE123C" stroke="#09090B" strokeWidth="3.5" />
+        {/* Face */}
+        <path d="M31 42C31 29 39 22 48 22C57 22 65 29 65 42C65 54 57 62 48 62C39 62 31 54 31 42Z" fill="#EBBF99" stroke="#09090B" strokeWidth="3" />
+        {/* Expressive Eyes & Happy Foodie Smile */}
+        <circle cx="40" cy="41" r="2.5" fill="#09090B" />
+        <circle cx="56" cy="41" r="2.5" fill="#09090B" />
+        <path d="M40 51C44 56 52 56 56 51" stroke="#9F1239" strokeWidth="2.8" strokeLinecap="round" />
+        {/* Clip-on Vlog Lapel Mic */}
+        <circle cx="62" cy="78" r="5" fill="#18181B" stroke="#FACC15" strokeWidth="2" />
+        <circle cx="62" cy="78" r="1.5" fill="#EF4444" />
+      </svg>
+    );
+  }
+
+  if (archetypeId === "puran_dhaka") {
+    // Tariq: Royal Puran Dhaka Panjabi + waistcoat, aviator shades, charismatic grin
+    return (
+      <svg
+        viewBox="0 0 96 96"
+        className={className}
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="Tariq - Puran Dhaka Heir"
+      >
+        <rect width="96" height="96" rx="10" fill="#1C1917" />
+        <path d="M0 64L96 42V96H0V64Z" fill={accent} fillOpacity="0.22" />
+        {/* Panjabi & Royal Waistcoat */}
+        <path
+          d="M14 96C16 76 30 68 48 68C66 68 80 76 82 96H14Z"
+          fill="#FAFAFA"
+          stroke="#09090B"
+          strokeWidth="3.5"
+        />
+        <path d="M16 96C18 77 30 69 40 69L44 96H16Z" fill="#78350F" stroke="#09090B" strokeWidth="3" />
+        <path d="M80 96C78 77 66 69 56 69L52 96H80Z" fill="#78350F" stroke="#09090B" strokeWidth="3" />
+        {/* Gold collar trim */}
+        <path d="M48 70V94" stroke="#FACC15" strokeWidth="2.5" />
+        {/* Neck & Head */}
+        <rect x="41" y="57" width="14" height="14" rx="4" fill="#CFA07A" stroke="#09090B" strokeWidth="3" />
+        <path
+          d="M28 41C28 27 36 19 48 19C60 19 68 27 68 41C68 54 60 63 48 63C36 63 28 54 28 41Z"
+          fill="#E0B18B"
+          stroke="#09090B"
+          strokeWidth="3.5"
+        />
+        {/* Slicked-back hair */}
+        <path
+          d="M26 37C25 22 35 13 49 13C63 13 71 22 70 37C66 28 58 24 47 24C37 24 30 28 26 37Z"
+          fill="#09090B"
+        />
+        {/* Gold-rimmed shades */}
+        <rect x="31" y="37" width="14" height="9" rx="3" fill="#09090B" stroke="#FACC15" strokeWidth="2.2" />
+        <rect x="51" y="37" width="14" height="9" rx="3" fill="#09090B" stroke="#FACC15" strokeWidth="2.2" />
+        <path d="M45 41H51" stroke="#FACC15" strokeWidth="2.2" />
+        {/* Neat beard & charismatic grin */}
+        <path d="M34 52C38 60 58 60 62 52" stroke="#09090B" strokeWidth="3" strokeLinecap="round" />
+        <path d="M41 53C45 57 51 57 55 53" stroke="#FAFAFA" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   // Freelancer — Nabila: Oversized headphones, dark hoodie, sharp confident eyes
   return (
     <svg
@@ -242,6 +449,145 @@ export function PlayerPortrait({
         <path d="M42 54C45 51 51 51 54 54" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
       ) : (
         <path d="M42 52C46 56 52 55 55 51" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
+      )}
+    </svg>
+  );
+}
+
+interface CustomAvatarPortraitProps {
+  avatar: CustomAvatarConfig;
+  mood?: PortraitMood;
+  className?: string;
+}
+
+/**
+ * Live customizable comic-book SVG avatar for Free Run custom characters.
+ */
+export function CustomAvatarPortrait({
+  avatar,
+  mood = "normal",
+  className = "w-14 h-14",
+}: CustomAvatarPortraitProps) {
+  const accent =
+    mood === "stressed"
+      ? "#F43F5E"
+      : mood === "hyped"
+      ? "#10B981"
+      : avatar.outfitColor;
+
+  return (
+    <svg
+      viewBox="0 0 96 96"
+      className={className}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Custom Dhaka Character"
+    >
+      <rect width="96" height="96" rx="10" fill="#18181B" />
+      <path d="M0 68L96 46V96H0V68Z" fill={accent} fillOpacity="0.22" />
+
+      {/* Back hair for long style */}
+      {avatar.hairStyle === "long" && (
+        <path
+          d="M23 38C21 54 23 70 30 76H66C73 70 75 54 73 38C71 19 60 13 48 13C36 13 25 19 23 38Z"
+          fill="#09090B"
+        />
+      )}
+
+      {/* Jacket / Outfit */}
+      <path
+        d="M15 96C18 76 30 68 48 68C66 68 78 76 81 96H15Z"
+        fill={avatar.outfitColor}
+        stroke="#09090B"
+        strokeWidth="3.5"
+      />
+      <path d="M48 68V96" stroke="#09090B" strokeWidth="2.5" strokeOpacity="0.4" />
+
+      {/* Neck & Head */}
+      <rect
+        x="41"
+        y="57"
+        width="14"
+        height="13"
+        rx="4"
+        fill={avatar.skinTone}
+        stroke="#09090B"
+        strokeWidth="3"
+      />
+      <path
+        d="M29 41C29 27 37 19 48 19C59 19 67 27 67 41C67 54 59 62 48 62C37 62 29 54 29 41Z"
+        fill={avatar.skinTone}
+        stroke="#09090B"
+        strokeWidth="3.5"
+      />
+
+      {/* Hair / Cap */}
+      {avatar.hairStyle === "messy" && (
+        <path
+          d="M25 38C23 24 33 13 48 13C62 13 73 22 71 38C68 30 62 25 56 26L59 20L47 25L49 18L36 26C31 27 28 32 25 38Z"
+          fill="#09090B"
+          stroke="#09090B"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+      )}
+      {avatar.hairStyle === "parted" && (
+        <path
+          d="M27 37C26 22 35 14 49 14C63 14 70 23 69 37C65 28 57 25 46 25C38 25 31 28 27 37Z"
+          fill="#09090B"
+        />
+      )}
+      {avatar.hairStyle === "long" && (
+        <path
+          d="M29 36C30 24 39 18 49 18C60 18 67 25 67 36C61 29 53 26 42 29C36 30 32 33 29 36Z"
+          fill="#09090B"
+        />
+      )}
+      {avatar.hairStyle === "cap" && (
+        <>
+          <path
+            d="M25 34C25 20 35 13 48 13C61 13 71 20 71 34H25Z"
+            fill={avatar.outfitColor}
+            stroke="#09090B"
+            strokeWidth="3"
+          />
+          <path
+            d="M22 34H76"
+            stroke="#09090B"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+
+      {/* Eyes & Eyewear */}
+      {avatar.eyewear === "shades" ? (
+        <>
+          <rect x="31" y="37" width="14" height="9" rx="3" fill="#09090B" stroke="#FACC15" strokeWidth="2" />
+          <rect x="51" y="37" width="14" height="9" rx="3" fill="#09090B" stroke="#FACC15" strokeWidth="2" />
+          <path d="M45 41H51" stroke="#FACC15" strokeWidth="2" />
+        </>
+      ) : (
+        <>
+          <circle cx="39" cy="42" r="2.2" fill="#09090B" />
+          <circle cx="57" cy="42" r="2.2" fill="#09090B" />
+          {avatar.eyewear === "glasses" && (
+            <>
+              <rect x="32" y="37" width="14" height="10" rx="2.5" fill="#FAFAFA" fillOpacity="0.16" stroke="#09090B" strokeWidth="2.5" />
+              <rect x="50" y="37" width="14" height="10" rx="2.5" fill="#FAFAFA" fillOpacity="0.16" stroke="#09090B" strokeWidth="2.5" />
+              <path d="M46 41H50" stroke="#09090B" strokeWidth="2.5" />
+            </>
+          )}
+        </>
+      )}
+
+      {/* Mouth */}
+      {mood === "stressed" ? (
+        <path d="M41 55C44 51 52 51 55 55" stroke="#09090B" strokeWidth="2.8" strokeLinecap="round" />
+      ) : mood === "hyped" ? (
+        <path d="M40 52C44 57 52 57 56 52" stroke="#09090B" strokeWidth="2.8" strokeLinecap="round" />
+      ) : (
+        <path d="M42 54C46 56 51 55 55 52" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
       )}
     </svg>
   );

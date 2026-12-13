@@ -9,9 +9,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)", "var(--font-bangla)", "system-ui", "sans-serif"],
-        display: ["var(--font-space-grotesk)", "var(--font-bangla)", "system-ui", "sans-serif"],
-        bangla: ["var(--font-bangla)", "var(--font-inter)", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "var(--font-bangla-num)", "var(--font-bangla)", "system-ui", "sans-serif"],
+        display: ["var(--font-space-grotesk)", "var(--font-bangla-num)", "var(--font-bangla)", "system-ui", "sans-serif"],
+        bangla: ["var(--font-bangla-num)", "var(--font-bangla)", "var(--font-inter)", "system-ui", "sans-serif"],
       },
       colors: {
         obsidian: "#09090B",

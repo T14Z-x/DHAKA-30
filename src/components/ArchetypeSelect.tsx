@@ -1,34 +1,68 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  Award,
   Brain,
   Calendar,
+  Check,
+  CloudRain,
   Eye,
   Flame,
+  Lock,
+  MapPin,
+  Play,
+  PlusCircle,
+  Shuffle,
+  SlidersHorizontal,
+  Target,
   Timer,
   Volume2,
   VolumeX,
   Wallet,
+  X,
   Zap,
 } from "lucide-react";
 import { PlayerPortrait } from "@/components/ComicPortraits";
-import { ARCHETYPES } from "@/data/archetypes";
+import { CustomHeroBuilder } from "@/components/CustomHeroBuilder";
+import { ARCHETYPES, ARCHETYPE_MAP } from "@/data/archetypes";
+import { DHAKA_AREAS, getDhakaMidnightCountdown } from "@/data/dhakaAreas";
 import { formatNum, toBengaliDigits, UI_STRINGS } from "@/data/i18n";
-import { Archetype, ArchetypeId, GameMode, Language } from "@/types/game";
+import { STICKERS } from "@/data/stickers";
+import {
+  ArchetypeId,
+  CustomHeroConfig,
+  DhakaAreaId,
+  GameMode,
+  Language,
+  MutatorId,
+  PlayerProfile,
+} from "@/types/game";
 
 interface ArchetypeSelectProps {
   selectedMode: GameMode;
   onSelectMode: (mode: GameMode) => void;
   selectedArchetype: ArchetypeId;
   onSelectArchetype: (id: ArchetypeId) => void;
+  customHero: CustomHeroConfig;
+  onChangeCustomHero: (next: CustomHeroConfig) => void;
+  activeMutators: MutatorId[];
+  onToggleMutator: (id: MutatorId) => void;
   dateSeed: string;
   lang: Language;
   onToggleLang: () => void;
   muted: boolean;
   onToggleMute: () => void;
+  ambienceOn: boolean;
+  onToggleAmbience: () => void;
+  profile: PlayerProfile;
+  onSelectArea: (area: DhakaAreaId) => void;
+  onOpenStickers: () => void;
+  onOpenQuests: () => void;
+  onOpenSubmitCard: () => void;
+  onOpenTrailer: () => void;
   onStart: () => void;
 }
 
@@ -37,154 +71,217 @@ export function ArchetypeSelect({
   onSelectMode,
   selectedArchetype,
   onSelectArchetype,
+  customHero,
+  onChangeCustomHero,
+  activeMutators,
+  onToggleMutator,
   dateSeed,
   lang,
   onToggleLang,
   muted,
   onToggleMute,
+  ambienceOn,
+  onToggleAmbience,
+  profile,
+  onSelectArea,
+  onOpenStickers,
+  onOpenQuests,
+  onOpenSubmitCard,
+  onOpenTrailer,
   onStart,
 }: ArchetypeSelectProps) {
+  const [showHardcoreModal, setShowHardcoreModal] = useState(false);
+  const [countdown, setCountdown] = useState<string>("");
+
+  useEffect(() => {
+    setCountdown(getDhakaMidnightCountdown());
+    const id = setInterval(() => {
+      setCountdown(getDhakaMidnightCountdown());
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
   const t = UI_STRINGS[lang];
+  const currentArch = ARCHETYPE_MAP[selectedArchetype];
+  const currentLoc = t.archetypes[selectedArchetype];
+  const isArchLocked = (id: ArchetypeId): boolean => {
+    const a = ARCHETYPE_MAP[id];
+    if (!a?.isSecret) return false;
+    if (id === "puran_dhaka") return !profile.unlockedSecretHero;
+    if (id === "expat") return !profile.unlockedExpat;
+    if (id === "vlogger") return !profile.unlockedVlogger;
+    return false;
+  };
+  const isSelectedLocked = selectedMode !== "free" && isArchLocked(selectedArchetype);
+  const displayWallet =
+    selectedMode === "sprint" ? 3500 : currentArch.startingResources.wallet;
 
   const modes: {
     id: GameMode;
     label: string;
-    meta: string;
+    plainHint: string;
     icon: React.ReactNode;
   }[] = [
     {
       id: "standard",
       label: t.modes.standard.label,
-      meta: t.modes.standard.meta,
+      plainHint:
+        lang === "bn" ? "৩০ দিন · নিজস্ব গল্প" : "30d · Hero's own story",
       icon: <Flame className="h-3.5 w-3.5" />,
     },
     {
       id: "daily",
       label: t.modes.daily.label,
-      meta: lang === "bn" ? toBengaliDigits(dateSeed) : dateSeed,
+      plainHint:
+        lang === "bn" ? "আজ সবার একই কার্ড" : "Same deck today",
       icon: <Calendar className="h-3.5 w-3.5" />,
     },
     {
       id: "sprint",
       label: t.modes.sprint.label,
-      meta: t.modes.sprint.meta,
+      plainHint:
+        lang === "bn" ? "দিন ২১ · মাত্র ৳৩.৫কে" : "Day 21 · ৳3.5k left",
       icon: <Timer className="h-3.5 w-3.5" />,
+    },
+    {
+      id: "free",
+      label: t.modes.free.label,
+      plainHint:
+        lang === "bn" ? "কাস্টম হিরো · ২০০+ কার্ড" : "Custom hero · All 200+ cards",
+      icon: <Shuffle className="h-3.5 w-3.5" />,
     },
   ];
 
-  const renderArchetypeCard = (arch: Archetype) => {
-    const isSelected = selectedArchetype === arch.id;
-    const displayWallet =
-      selectedMode === "sprint" ? 3500 : arch.startingResources.wallet;
-    const loc = t.archetypes[arch.id];
-
-    return (
-      <button
-        key={arch.id}
-        type="button"
-        onClick={() => onSelectArchetype(arch.id)}
-        className={`w-full text-left rounded-xl p-2.5 sm:p-3.5 transition-all flex flex-col justify-between ${
-          isSelected
-            ? "bg-[#18181D] comic-panel"
-            : "bg-[#121215] comic-panel-subtle hover:border-zinc-500"
-        }`}
-      >
-        <div>
-          <div className="flex items-center gap-2.5 mb-2">
-            {/* Comic Character Portrait */}
-            <div
-              className={`shrink-0 rounded-lg overflow-hidden border-2 ${
-                isSelected ? "border-zinc-100" : "border-zinc-700"
-              }`}
-            >
-              <PlayerPortrait
-                archetypeId={arch.id}
-                mood={isSelected ? "hyped" : "normal"}
-                className="w-11 h-11 sm:w-14 sm:h-14"
-              />
-            </div>
-
-            <div className="min-w-0">
-              <div className="inline-block px-1.5 py-0.5 mb-0.5 rounded bg-zinc-800 text-[10px] font-bold uppercase tracking-wider text-zinc-200">
-                {loc.characterName}
-              </div>
-              <h3 className="font-display text-sm sm:text-base font-bold text-zinc-50 leading-tight truncate">
-                {loc.name}
-              </h3>
-              <p className="text-[11px] text-zinc-400 leading-tight truncate">
-                {loc.subtitle}
-              </p>
-            </div>
-          </div>
-
-          {/* Starting Stats Strip */}
-          <div className="grid grid-cols-4 gap-1 mb-1.5 py-1.5 px-2 rounded-lg bg-[#09090B] border border-[#27272A] font-display text-[11px] tabular-nums">
-            <div className="flex items-center gap-0.5 text-zinc-200">
-              <Wallet className="h-3 w-3 text-zinc-500 shrink-0" />
-              <span>
-                ৳
-                {lang === "bn"
-                  ? toBengaliDigits((displayWallet / 1000).toFixed(1))
-                  : (displayWallet / 1000).toFixed(1)}
-                k
-              </span>
-            </div>
-            <div className="flex items-center gap-0.5 text-zinc-200">
-              <Zap className="h-3 w-3 text-zinc-500 shrink-0" />
-              <span>{formatNum(arch.startingResources.energy, lang)}%</span>
-            </div>
-            <div className="flex items-center gap-0.5 text-zinc-200">
-              <Brain className="h-3 w-3 text-zinc-500 shrink-0" />
-              <span>{formatNum(arch.startingResources.peace, lang)}%</span>
-            </div>
-            <div className="flex items-center gap-0.5 text-zinc-200">
-              <Eye className="h-3 w-3 text-zinc-500 shrink-0" />
-              <span>{formatNum(arch.startingResources.streetSmarts, lang)}%</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Perk & Drawback */}
-        <div className="space-y-0.5 text-[11px] leading-snug">
-          <p className="text-emerald-400 truncate sm:whitespace-normal">
-            <span className="font-bold">{loc.perkTitle}:</span>{" "}
-            {loc.perkDescription}
-          </p>
-          <p className="text-zinc-500 hidden sm:block">
-            {loc.drawbackDescription}
-          </p>
-        </div>
-      </button>
-    );
-  };
+  const mutatorOptions: {
+    id: MutatorId;
+    title: Record<Language, string>;
+    desc: Record<Language, string>;
+  }[] = [
+    {
+      id: "inflation",
+      title: { en: "Inflation +20%", bn: "মূল্যস্ফীতি +২০%" },
+      desc: {
+        en: "Every cash expense & scam loss costs 20% more.",
+        bn: "সব খরচ এবং স্ক্যামের ক্ষতি ২০% বেশি হবে।",
+      },
+    },
+    {
+      id: "monsoon",
+      title: { en: "Peak Monsoon", bn: "ভরা বর্ষা" },
+      desc: {
+        en: "2.5x more weather disasters + extra -3% Energy drain.",
+        bn: "বৃষ্টির বিপদ ২.৫ গুণ বেশি ও প্রতিবার -৩% এনার্জি কমবে।",
+      },
+    },
+    {
+      id: "no_pitstop",
+      title: { en: "No Pitstops", bn: "পিটস্টপ নেই" },
+      desc: {
+        en: "No Day 10 or Day 20 item shop. Pure survival.",
+        bn: "দিন ১০ ও ২০-এ কোনো আইটেম দোকান থাকবে না।",
+      },
+    },
+  ];
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="w-full max-w-3xl mx-auto px-4 py-3 sm:py-5 flex-1 flex flex-col justify-between sm:justify-center min-h-0"
+      transition={{ duration: 0.22 }}
+      className="w-full max-w-3xl mx-auto px-3 sm:px-4 py-2.5 sm:py-5 flex-1 min-h-0 overflow-y-auto flex flex-col"
     >
-      {/* Top Comic Issue Header */}
-      <div className="flex items-start justify-between gap-2 mb-2.5 sm:mb-5">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
-            <span>{t.gameTagline}</span>
-            <span>·</span>
-            <span>{t.runTimeTag}</span>
+      <div className="my-auto w-full flex flex-col">
+      {/* 1. Compact Header + Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3 sm:mb-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 flex-wrap mb-1">
+            <span className="px-2 py-0.5 rounded bg-amber-400 text-zinc-950 text-[10px] font-black uppercase tracking-wider">
+              {t.gameTagline}
+            </span>
+            {profile.dailyStreak > 0 && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[10px] font-extrabold uppercase">
+                <Flame className="h-3 w-3" />
+                {t.dailyStreakLabel(profile.dailyStreak)}
+              </span>
+            )}
+            {profile.bestEndlessDay > 30 && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-violet-500/20 border border-violet-400/50 text-violet-300 text-[10px] font-extrabold uppercase">
+                ∞ {lang === "bn" ? "সেরা দিন" : "BEST DAY"}{" "}
+                {formatNum(profile.bestEndlessDay, lang)}
+              </span>
+            )}
+            {countdown && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300 text-[10px] font-display font-bold tabular-nums">
+                ⏱ {lang === "bn" ? "নতুন ডেইলি:" : "NEXT DAILY:"}{" "}
+                {lang === "bn" ? toBengaliDigits(countdown) : countdown}
+              </span>
+            )}
           </div>
-          <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-50 leading-none">
+          <h1 className="font-display text-xl sm:text-4xl font-black tracking-tight text-zinc-50 leading-none">
             {t.gameTitle}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-400 mt-1">{t.subtitle}</p>
+          <p className="text-[11px] sm:text-xs text-zinc-400 mt-1 leading-snug">{t.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* Bilingual EN / বাং Toggle */}
+        <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+          <button
+            type="button"
+            onClick={onOpenTrailer}
+            className="h-8 px-2 rounded-md bg-[#121215] comic-btn text-[11px] font-display font-bold text-pink-400 flex items-center gap-1"
+            title={lang === "bn" ? "গেম ট্রেলার দেখুন" : "Watch Game Trailer"}
+          >
+            <Play className="h-3 w-3 fill-pink-400" />
+            <span className="hidden sm:inline">
+              {lang === "bn" ? "ট্রেলার" : "Trailer"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSubmitCard}
+            className="h-8 px-2 rounded-md bg-[#121215] comic-btn text-[11px] font-display font-bold text-cyan-300 flex items-center gap-1"
+            title={lang === "bn" ? "নিজের কার্ড বানান" : "Create Community Card"}
+          >
+            <PlusCircle className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">
+              {lang === "bn" ? "কার্ড" : "Card"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenQuests}
+            className="h-8 px-2 rounded-md bg-[#121215] comic-btn text-[11px] font-display font-bold text-emerald-400 flex items-center gap-1"
+            title={lang === "bn" ? "ডেইলি মিশন ও থিম" : "Daily Quests & Themes"}
+          >
+            <Target className="h-3.5 w-3.5" />
+            <span>
+              {formatNum(
+                profile.completedQuestDate === dateSeed
+                  ? (profile.completedTodayQuestIds ?? []).length
+                  : 0,
+                lang
+              )}
+              /{formatNum(3, lang)}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenStickers}
+            className="h-8 px-2 rounded-md bg-[#121215] comic-btn text-[11px] font-display font-bold text-amber-400 flex items-center gap-1"
+            title={t.stickerBookTitle}
+          >
+            <Award className="h-3.5 w-3.5" />
+            <span>
+              {formatNum(profile.unlockedStickers.length, lang)}/
+              {formatNum(STICKERS.length, lang)}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={onToggleLang}
-            className="h-8 px-2.5 rounded-md bg-[#121215] comic-btn text-xs font-display font-bold tracking-wide text-zinc-100 flex items-center gap-1"
+            className="h-8 px-2 rounded-md bg-[#121215] comic-btn text-[11px] font-display font-bold text-zinc-100 flex items-center gap-0.5"
             title="Switch Language (English / বাংলা)"
           >
             <span className={lang === "en" ? "text-amber-400" : "text-zinc-500"}>
@@ -194,6 +291,20 @@ export function ArchetypeSelect({
             <span className={lang === "bn" ? "text-amber-400" : "text-zinc-500"}>
               বাং
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleAmbience}
+            title={lang === "bn" ? "বৃষ্টির আবহ" : "Lo-Fi Rain Ambience"}
+            aria-label="Toggle rain ambience"
+            className={`h-8 w-8 flex items-center justify-center rounded-md comic-btn ${
+              ambienceOn && !muted
+                ? "bg-sky-500/20 border-sky-400 text-sky-300"
+                : "bg-[#121215] text-zinc-400"
+            }`}
+          >
+            <CloudRain className="h-3.5 w-3.5" />
           </button>
 
           <button
@@ -212,9 +323,32 @@ export function ArchetypeSelect({
         </div>
       </div>
 
-      {/* Mode Selector */}
-      <div className="mb-2.5 sm:mb-4">
-        <div className="grid grid-cols-3 gap-2">
+      {/* 1.5 Compact Dhaka Neighborhood Pride Bar */}
+      <div className="flex items-center justify-between gap-2 mb-2.5 px-2.5 py-1.5 rounded-xl bg-[#121215]/90 border border-zinc-800">
+        <div className="flex items-center gap-1.5 text-[11px] font-display font-bold text-zinc-300 shrink-0">
+          <MapPin className="h-3.5 w-3.5 text-amber-400" />
+          <span>{lang === "bn" ? "আপনার এলাকা:" : "Your Area:"}</span>
+        </div>
+        <select
+          value={profile.dhakaArea ?? "mirpur"}
+          onChange={(e) => onSelectArea(e.target.value as DhakaAreaId)}
+          aria-label="Select Dhaka Neighborhood"
+          className="h-7 px-2 rounded-lg bg-[#09090B] border border-zinc-700 text-[11px] font-display font-extrabold text-amber-300 focus:outline-none focus:border-amber-400"
+        >
+          {DHAKA_AREAS.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name[lang]}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* 2. STEP 1 — CHOOSE MODE (Crystal-Clear Descriptions) */}
+      <div className="mb-3 sm:mb-4">
+        <div className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-500 mb-1.5">
+          {lang === "bn" ? "১. গেম মোড বাছুন" : "1. CHOOSE MODE"}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
           {modes.map((m) => {
             const active = selectedMode === m.id;
             return (
@@ -222,22 +356,22 @@ export function ArchetypeSelect({
                 key={m.id}
                 type="button"
                 onClick={() => onSelectMode(m.id)}
-                className={`rounded-lg px-2.5 py-2 text-left comic-btn ${
+                className={`rounded-xl px-2.5 py-2 text-left comic-btn ${
                   active
                     ? "bg-zinc-100 text-zinc-950 border-zinc-100"
-                    : "bg-[#121215] text-zinc-300"
+                    : "bg-[#121215] text-zinc-200"
                 }`}
               >
-                <div className="flex items-center gap-1.5 font-display text-xs sm:text-sm font-bold leading-tight">
+                <div className="flex items-center gap-1.5 font-display text-xs sm:text-sm font-extrabold leading-tight">
                   {m.icon}
                   <span className="truncate">{m.label}</span>
                 </div>
                 <div
-                  className={`text-[10px] sm:text-[11px] mt-0.5 truncate ${
-                    active ? "text-zinc-700" : "text-zinc-500"
+                  className={`text-[10px] sm:text-[11px] mt-1 leading-tight ${
+                    active ? "text-zinc-700 font-medium" : "text-zinc-400"
                   }`}
                 >
-                  {m.meta}
+                  {m.plainHint}
                 </div>
               </button>
             );
@@ -245,26 +379,316 @@ export function ArchetypeSelect({
         </div>
       </div>
 
-      {/* Comic Character Archetype Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3 mb-3 sm:mb-5">
-        {ARCHETYPES.map(renderArchetypeCard)}
+      {/* 3. STEP 2 — CHOOSE CHARACTER (3x3 Grid OR Custom Hero Builder in Free Run) */}
+      <div className="mb-3 sm:mb-4">
+        <div className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-500 mb-1.5">
+          {selectedMode === "free"
+            ? lang === "bn"
+              ? "২. নিজের কাস্টম চরিত্র বানান (সব ২০০+ কার্ড আনলক!)"
+              : "2. BUILD YOUR CUSTOM HERO (ALL 200+ CARDS UNLOCKED!)"
+            : lang === "bn"
+            ? "২. আপনার চরিত্র বাছুন (১১ জন · আলাদা আলাদা গল্প)"
+            : "2. CHOOSE CHARACTER (11 HEROES · ROLE-SPECIFIC STORIES)"}
+        </div>
+
+        {selectedMode === "free" ? (
+          <CustomHeroBuilder
+            customHero={customHero}
+            onChange={onChangeCustomHero}
+            unlockedSecretHero={profile.unlockedSecretHero}
+            lang={lang}
+          />
+        ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 items-stretch">
+          {/* Comic Character Grid (11 Heroes) */}
+          <div className="grid grid-cols-4 gap-1.5">
+            {ARCHETYPES.map((arch) => {
+              const locked = isArchLocked(arch.id);
+              const mastered = (profile.masteredHeroes ?? []).includes(arch.id);
+              const active = selectedArchetype === arch.id;
+              const loc = t.archetypes[arch.id];
+              return (
+                <button
+                  key={arch.id}
+                  type="button"
+                  onClick={() => onSelectArchetype(arch.id)}
+                  className={`relative rounded-xl px-1 py-1.5 sm:p-1.5 flex flex-col items-center justify-center text-center transition-all ${
+                    active
+                      ? "bg-[#1A1A20] border-2 border-amber-400 shadow-[3px_3px_0px_#000]"
+                      : locked
+                      ? "bg-[#121215]/90 border-2 border-zinc-800 hover:border-amber-400/60"
+                      : "bg-[#121215] comic-panel-subtle hover:border-zinc-500"
+                  }`}
+                >
+                  {mastered && !locked && (
+                    <span
+                      title={lang === "bn" ? "৩০ দিন জয়ী!" : "Mastered (Cleared Day 30!)"}
+                      className="absolute -top-1.5 -right-1 text-[11px] drop-shadow"
+                    >
+                      👑
+                    </span>
+                  )}
+                  <div className="relative rounded-lg overflow-hidden border border-zinc-700 mb-1">
+                    <PlayerPortrait
+                      archetypeId={arch.id}
+                      mood={active && !locked ? "hyped" : "normal"}
+                      className={`w-8 h-8 sm:w-10 sm:h-10 ${
+                        locked ? "opacity-80" : ""
+                      }`}
+                    />
+                    {locked && (
+                      <div className="absolute inset-0 bg-zinc-950/35 flex items-center justify-center">
+                        <span className="h-5 w-5 rounded-full bg-zinc-950/85 border border-amber-400 flex items-center justify-center shadow">
+                          <Lock className="h-3 w-3 text-amber-400" />
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <span className="font-display text-[10px] sm:text-[11px] font-extrabold text-zinc-100 leading-tight truncate w-full">
+                    {loc.characterName}
+                  </span>
+                  {locked && (
+                    <span className="font-display text-[8px] font-bold text-amber-400 leading-tight truncate w-full mt-0.5">
+                      {lang === "bn" ? "খেললে আনলক" : "Play to unlock"}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Selected Character Spotlight Card (Zero Ambiguity!) */}
+          <div className="rounded-2xl bg-[#121215] comic-panel p-3 sm:p-4 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2.5 mb-2.5">
+                <div className="relative shrink-0 rounded-xl overflow-hidden border-2 border-zinc-200 shadow-[2px_2px_0px_#000]">
+                  <PlayerPortrait
+                    archetypeId={currentArch.id}
+                    mood={isSelectedLocked ? "normal" : "hyped"}
+                    className={`w-11 h-11 sm:w-14 sm:h-14 ${
+                      isSelectedLocked ? "opacity-80" : ""
+                    }`}
+                  />
+                  {isSelectedLocked && (
+                    <div className="absolute inset-0 bg-zinc-950/35 flex items-center justify-center">
+                      <span className="h-7 w-7 rounded-full bg-zinc-950/85 border-2 border-amber-400 flex items-center justify-center shadow">
+                        <Lock className="h-3.5 w-3.5 text-amber-400" />
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h2 className="font-display text-sm sm:text-base font-extrabold text-zinc-50 leading-tight truncate">
+                      {currentLoc.characterName} — {currentLoc.name}
+                    </h2>
+                    {isSelectedLocked && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/70 text-[9px] font-display font-black text-amber-300">
+                        🔒 {lang === "bn" ? "খেললে আনলক" : "Play to unlock"}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-zinc-400 truncate">
+                    {currentLoc.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              {/* 4 Clearly Labeled Starting Meters */}
+              <div className="grid grid-cols-4 gap-1 mb-2.5">
+                <div className="rounded-lg bg-[#09090B] border border-zinc-800 px-1.5 py-1 text-center">
+                  <div className="flex items-center justify-center gap-0.5 text-[9px] text-zinc-500">
+                    <Wallet className="h-2.5 w-2.5 shrink-0" />
+                    <span className="truncate">{t.meters.wallet}</span>
+                  </div>
+                  <div className="font-display text-[11px] sm:text-xs font-extrabold text-zinc-50 tabular-nums mt-0.5">
+                    ৳{formatNum(displayWallet, lang)}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#09090B] border border-zinc-800 px-1.5 py-1 text-center">
+                  <div className="flex items-center justify-center gap-0.5 text-[9px] text-zinc-500">
+                    <Zap className="h-2.5 w-2.5 shrink-0" />
+                    <span className="truncate">{t.meters.energy}</span>
+                  </div>
+                  <div className="font-display text-[11px] sm:text-xs font-extrabold text-zinc-50 tabular-nums mt-0.5">
+                    {formatNum(currentArch.startingResources.energy, lang)}%
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#09090B] border border-zinc-800 px-1.5 py-1 text-center">
+                  <div className="flex items-center justify-center gap-0.5 text-[9px] text-zinc-500">
+                    <Brain className="h-2.5 w-2.5 shrink-0" />
+                    <span className="truncate">{t.meters.peace}</span>
+                  </div>
+                  <div className="font-display text-[11px] sm:text-xs font-extrabold text-zinc-50 tabular-nums mt-0.5">
+                    {formatNum(currentArch.startingResources.peace, lang)}%
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#09090B] border border-zinc-800 px-1.5 py-1 text-center">
+                  <div className="flex items-center justify-center gap-0.5 text-[9px] text-zinc-500">
+                    <Eye className="h-2.5 w-2.5 shrink-0" />
+                    <span className="truncate">{t.meters.streetSmarts}</span>
+                  </div>
+                  <div className="font-display text-[11px] sm:text-xs font-extrabold text-zinc-50 tabular-nums mt-0.5">
+                    {formatNum(currentArch.startingResources.streetSmarts, lang)}%
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Clear Strength & Weakness */}
+            <div className="space-y-1 text-[11px] sm:text-xs leading-snug">
+              <div className="text-emerald-400">
+                <span className="font-extrabold">
+                  + {currentLoc.perkTitle}:
+                </span>{" "}
+                {currentLoc.perkDescription}
+              </div>
+              <div className="text-zinc-400">
+                <span className="font-bold text-rose-400">
+                  − {lang === "bn" ? "চ্যালেঞ্জ:" : "Catch:"}
+                </span>{" "}
+                {currentLoc.drawbackDescription}
+              </div>
+            </div>
+          </div>
+        </div>
+        )}
       </div>
 
-      {/* Start CTA */}
-      <button
-        type="button"
-        onClick={onStart}
-        className="w-full h-11 sm:h-12 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-display font-extrabold text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 border-2 border-zinc-950 shadow-[4px_4px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000000] transition-all"
-      >
-        <span>
-          {selectedMode === "daily"
-            ? `${t.startButtons.daily} (${
-                lang === "bn" ? toBengaliDigits(dateSeed) : dateSeed
-              })`
-            : t.startButtons[selectedMode]}
-        </span>
-        <ArrowRight className="h-4 w-4 stroke-[2.5]" />
-      </button>
+      {/* 4. Bottom Action Row: Optional Hardcore Button + Big Start CTA */}
+      <div className="flex items-center gap-2 pb-1">
+        <button
+          type="button"
+          onClick={() => setShowHardcoreModal(true)}
+          className={`shrink-0 h-11 sm:h-12 px-3 rounded-xl comic-btn font-display text-xs font-extrabold flex items-center gap-1.5 ${
+            activeMutators.length > 0
+              ? "bg-amber-400/20 border-amber-400 text-amber-300"
+              : "bg-[#121215] text-zinc-300"
+          }`}
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          <span>
+            {lang === "bn" ? "হার্ডকোর" : "Hardcore"}
+            {activeMutators.length > 0
+              ? ` (${formatNum(activeMutators.length, lang)})`
+              : ""}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          disabled={isSelectedLocked}
+          onClick={onStart}
+          className={`flex-1 h-11 sm:h-12 rounded-xl font-display font-black text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 border-2 border-zinc-950 transition-all ${
+            isSelectedLocked
+              ? "bg-zinc-800 text-zinc-400 cursor-not-allowed shadow-[2px_2px_0px_#000000]"
+              : "bg-amber-400 hover:bg-amber-300 text-zinc-950 shadow-[4px_4px_0px_#000000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000000]"
+          }`}
+        >
+          {isSelectedLocked ? (
+            <>
+              <Lock className="h-4 w-4 text-amber-400" />
+              <span>
+                {lang === "bn"
+                  ? "খেললে আনলক হবে (অন্য চরিত্র বাছুন)"
+                  : "PLAY TO UNLOCK (PICK AN UNLOCKED HERO)"}
+              </span>
+            </>
+          ) : (
+            <>
+              <span>
+                {selectedMode === "daily"
+                  ? `${t.startButtons.daily} (${
+                      lang === "bn" ? toBengaliDigits(dateSeed) : dateSeed
+                    })`
+                  : t.startButtons[selectedMode]}
+              </span>
+              <ArrowRight className="h-4 w-4 stroke-[2.5]" />
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Clean Hardcore Options Popover Modal (Explains every option clearly!) */}
+      <AnimatePresence>
+        {showHardcoreModal && (
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="w-full max-w-md rounded-2xl bg-[#121215] comic-panel p-5"
+            >
+              <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-zinc-800">
+                <div>
+                  <h3 className="font-display text-base font-extrabold text-amber-400">
+                    {lang === "bn"
+                      ? "হার্ডকোর চ্যালেঞ্জ (ঐচ্ছিক)"
+                      : "HARDCORE MODIFIERS (OPTIONAL)"}
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    {lang === "bn"
+                      ? "যেকোনো ১টি চালু করে ৩০ দিন জিতলে গোল্ড সার্টিফিকেট পাবেন!"
+                      : "Win Day 30 with any modifier on to earn a Gold-Foil Certificate!"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowHardcoreModal(false)}
+                  className="h-8 w-8 rounded-md bg-[#09090B] comic-btn flex items-center justify-center text-zinc-300"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2 mb-4">
+                {mutatorOptions.map((m) => {
+                  const on = activeMutators.includes(m.id);
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => onToggleMutator(m.id)}
+                      className={`w-full text-left rounded-xl p-3 border-2 flex items-center justify-between gap-3 transition-colors ${
+                        on
+                          ? "bg-amber-400/15 border-amber-400"
+                          : "bg-[#09090B] border-zinc-800 hover:border-zinc-600"
+                      }`}
+                    >
+                      <div>
+                        <div className="font-display text-sm font-extrabold text-zinc-100">
+                          {m.title[lang]}
+                        </div>
+                        <div className="text-xs text-zinc-400 mt-0.5">
+                          {m.desc[lang]}
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 h-6 w-6 rounded-md border-2 flex items-center justify-center ${
+                          on
+                            ? "bg-amber-400 border-zinc-950 text-zinc-950"
+                            : "bg-[#121215] border-zinc-700 text-transparent"
+                        }`}
+                      >
+                        <Check className="h-3.5 w-3.5 stroke-[3]" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowHardcoreModal(false)}
+                className="w-full h-10 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-950 font-display font-extrabold text-sm border-2 border-zinc-950 shadow-[3px_3px_0px_#000]"
+              >
+                {lang === "bn" ? "ঠিক আছে" : "DONE"}
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+      </div>
     </motion.div>
   );
 }
