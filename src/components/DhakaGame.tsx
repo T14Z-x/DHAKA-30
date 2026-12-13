@@ -5,6 +5,7 @@ import { ArchetypeSelect } from "@/components/ArchetypeSelect";
 import { EventCard } from "@/components/EventCard";
 import { HudBar } from "@/components/HudBar";
 import { IntroTrailerModal } from "@/components/IntroTrailerModal";
+import { IntroV2Modal } from "@/components/IntroV2Modal";
 import { MiniGameCard, MiniGameResult } from "@/components/MiniGameCard";
 import { PitstopShop } from "@/components/PitstopShop";
 import { QuestsThemesModal } from "@/components/QuestsThemesModal";
@@ -106,7 +107,11 @@ function getMiniGameForDay(
   return ALL_MINIGAMES[pickIdx];
 }
 
-export function DhakaGame() {
+export function DhakaGame({
+  introVariant = "v1",
+}: {
+  introVariant?: "v1" | "v2";
+}) {
   const [screen, setScreen] = useState<ScreenState>("menu");
   const [lang, setLang] = useState<Language>("bn");
   const [selectedMode, setSelectedMode] = useState<GameMode>("standard");
@@ -192,7 +197,11 @@ export function DhakaGame() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const beat = params.get("beat");
-      if (!beat && !window.localStorage.getItem("dhaka30_intro_seen_v1")) {
+      if (
+        !beat &&
+        (introVariant === "v2" ||
+          !window.localStorage.getItem("dhaka30_intro_seen_v1"))
+      ) {
         setShowTrailer(true);
       }
       if (beat) {
@@ -212,7 +221,7 @@ export function DhakaGame() {
         }
       }
     }
-  }, []);
+  }, [introVariant]);
 
   const effectiveArchetypeId: ArchetypeId =
     selectedMode === "free" ? customHero.perkSourceId : selectedArchetypeId;
@@ -1382,21 +1391,29 @@ export function DhakaGame() {
         />
       )}
 
-      {showTrailer && (
-        <IntroTrailerModal
-          lang={lang}
-          onFinish={() => {
-            if (typeof window !== "undefined") {
-              try {
-                window.localStorage.setItem("dhaka30_intro_seen_v1", "1");
-              } catch {
-                // ignore
+      {showTrailer &&
+        (introVariant === "v2" ? (
+          <IntroV2Modal
+            lang={lang}
+            onFinish={() => {
+              setShowTrailer(false);
+            }}
+          />
+        ) : (
+          <IntroTrailerModal
+            lang={lang}
+            onFinish={() => {
+              if (typeof window !== "undefined") {
+                try {
+                  window.localStorage.setItem("dhaka30_intro_seen_v1", "1");
+                } catch {
+                  // ignore
+                }
               }
-            }
-            setShowTrailer(false);
-          }}
-        />
-      )}
+              setShowTrailer(false);
+            }}
+          />
+        ))}
     </main>
   );
 }

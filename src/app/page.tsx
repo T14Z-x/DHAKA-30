@@ -62,5 +62,7 @@ export async function generateMetadata({
 }
 
 export default function HomePage() {
-  return <DhakaGame />;
+  // Runtime switch: INTRO_VARIANT=v2 previews the alternative intro (used on port 3001).
+  const introVariant = process.env.INTRO_VARIANT === "v2" ? "v2" : "v1";
+  return <DhakaGame introVariant={introVariant} />;
 }
