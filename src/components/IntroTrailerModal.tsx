@@ -16,6 +16,55 @@ interface IntroTrailerModalProps {
 
 const BEAT_DURATIONS_MS = [2000, 2400, 2400, 2400, 4200, 999999];
 
+const SCENE_LABELS = [
+  { en: "DAY ONE", bn: "দিন এক" },
+  { en: "THE CITY NEVER SLEEPS", bn: "ঢাকা কখনো ঘুমায় না" },
+  { en: "WATCH YOUR WALLET", bn: "পকেট সামলে চলুন" },
+  { en: "SURVIVE THE SIDE QUESTS", bn: "সাইড-কোয়েস্টে টিকে থাকুন" },
+  { en: "PICK YOUR DHAKA LEGEND", bn: "আপনার ঢাকা-লেজেন্ড বাছুন" },
+  { en: "YOUR STORY STARTS NOW", bn: "আপনার গল্প শুরু এখনই" },
+];
+
+function CityNightBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <motion.div
+        className="absolute -left-24 -top-20 h-80 w-80 rounded-full bg-pink-600/15 blur-[100px]"
+        animate={{ x: [0, 70, 0], y: [0, 36, 0], opacity: [0.35, 0.7, 0.35] }}
+        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-cyan-500/10 blur-[110px]"
+        animate={{ x: [0, -55, 0], y: [0, -28, 0], opacity: [0.3, 0.65, 0.3] }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+      />
+
+      <div className="absolute inset-x-0 bottom-0 h-[34%] opacity-70">
+        <svg
+          viewBox="0 0 1440 300"
+          preserveAspectRatio="xMidYMax slice"
+          className="h-full w-full"
+          fill="none"
+        >
+          <path d="M0 300V144h74v-37h34v37h42V71h85v73h31V42h98v102h34V96h56v48h40V56h92v88h32V20h106v124h44V82h72v62h43V46h92v98h30V91h57v53h44V32h105v112h48V77h73v67h62V300H0Z" fill="#09090B" fillOpacity=".92" />
+          <path d="M0 144h74v-37h34v37h42V71h85v73h31V42h98v102h34V96h56v48h40V56h92v88h32V20h106v124h44V82h72v62h43V46h92v98h30V91h57v53h44V32h105v112h48V77h73v67h62" stroke="#27272A" strokeWidth="3" />
+          <path d="M331 59h10m-10 15h10m-10 15h10m-10 15h10m-10 15h10m342-90h12m-12 17h12m-12 17h12m-12 17h12m-12 17h12m308-42h12m-12 17h12m-12 17h12m-12 17h12m-12 17h12m208-81h12m-12 17h12m-12 17h12m-12 17h12m-12 17h12" stroke="#FACC15" strokeOpacity=".55" strokeWidth="4" />
+          <path d="M0 250h1440" stroke="#EC4899" strokeOpacity=".65" strokeWidth="2" />
+          <path d="M0 266h1440" stroke="#22D3EE" strokeOpacity=".35" strokeWidth="1" />
+        </svg>
+      </div>
+
+      <motion.div
+        className="absolute inset-y-0 left-[-30%] w-[25%] -skew-x-[24deg] bg-gradient-to-r from-transparent via-cyan-300/[0.035] to-transparent"
+        animate={{ x: ["0vw", "160vw"] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "linear", repeatDelay: 3 }}
+      />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:100%_5px] opacity-30" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/25 via-transparent to-[#09090B]/45" />
+    </div>
+  );
+}
+
 /** Bespoke Animated SVG Artwork 1: Dhaka Traffic, CNG & Rickshaw Chaos */
 function DhakaTrafficArtwork() {
   return (
@@ -290,22 +339,46 @@ export function IntroTrailerModal({ lang, onFinish }: IntroTrailerModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#09090B] comic-halftone flex flex-col justify-between p-4 sm:p-6 overflow-hidden select-none"
+      className="fixed inset-0 z-50 bg-[#09090B] comic-halftone flex flex-col justify-between p-3 sm:p-6 overflow-hidden select-none"
       onClick={() => {
         if (beat < 5 && !(beat === 4 && userInteractedRoster)) {
           setBeat((b) => b + 1);
         }
       }}
     >
-      {/* Top Progress Bar + Skip */}
-      <div className="w-full max-w-lg mx-auto flex items-center gap-3 z-20">
-        <div className="flex-1 h-1.5 rounded-full bg-zinc-900 border border-zinc-800 overflow-hidden">
-          <motion.div
-            className="h-full bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400"
-            initial={{ width: "0%" }}
-            animate={{ width: `${progressPct}%` }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-          />
+      <CityNightBackdrop />
+
+      {/* Cinematic trailer header */}
+      <div className="relative z-20 w-full max-w-2xl mx-auto flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="font-display text-[10px] sm:text-xs font-black tracking-[0.2em] text-zinc-100">
+                DHAKA <span className="text-amber-400">30</span>
+              </span>
+              <span className="h-3 w-px bg-zinc-700" />
+              <span className="truncate text-[9px] sm:text-[10px] font-bold tracking-[0.14em] text-cyan-300">
+                {SCENE_LABELS[beat][lang]}
+              </span>
+            </div>
+            <span className="font-display text-[10px] font-extrabold tabular-nums text-zinc-400">
+              {String(beat + 1).padStart(2, "0")}{" "}
+              <span className="text-zinc-600">/ 06</span>
+            </span>
+          </div>
+          <div className="relative h-2 rounded-full bg-black/70 border border-white/10 overflow-hidden">
+            <motion.div
+              className="h-full bg-gradient-to-r from-amber-300 via-pink-500 to-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.55)]"
+              initial={{ width: "0%" }}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.45, ease: "easeOut" }}
+            />
+            <div className="absolute inset-0 flex justify-between px-[16.5%]">
+              {[0, 1, 2, 3].map((step) => (
+                <span key={step} className="h-full w-px bg-black/70" />
+              ))}
+            </div>
+          </div>
         </div>
         <button
           type="button"
@@ -314,7 +387,7 @@ export function IntroTrailerModal({ lang, onFinish }: IntroTrailerModalProps) {
             soundEngine.playClick();
             onFinish();
           }}
-          className="h-7 px-2.5 rounded-md bg-zinc-900 border border-zinc-700 hover:border-amber-400 text-[11px] font-display font-extrabold text-zinc-300 hover:text-amber-300 flex items-center gap-1 shrink-0"
+          className="h-8 px-3 rounded-lg bg-black/65 border border-zinc-700 hover:border-amber-400 text-[10px] sm:text-[11px] font-display font-extrabold text-zinc-300 hover:text-amber-300 flex items-center gap-1.5 shrink-0 backdrop-blur-sm"
         >
           <span>{lang === "bn" ? "স্কিপ" : "SKIP"}</span>
           <SkipForward className="h-3 w-3" />
@@ -322,7 +395,7 @@ export function IntroTrailerModal({ lang, onFinish }: IntroTrailerModalProps) {
       </div>
 
       {/* Center Animated Comic-Cinema Stage */}
-      <div className="flex-1 flex items-center justify-center w-full max-w-lg mx-auto my-3">
+      <div className="relative z-10 flex-1 flex items-center justify-center w-full max-w-2xl mx-auto my-2">
         <AnimatePresence mode="wait">
           {/* BEAT 0: DAY 1 HOOK */}
           {beat === 0 && (
@@ -616,12 +689,12 @@ export function IntroTrailerModal({ lang, onFinish }: IntroTrailerModalProps) {
       </div>
 
       {/* Bottom Tap Hint */}
-      <div className="text-center text-[11px] font-display text-zinc-500 z-20">
+      <div className="relative z-20 text-center text-[10px] sm:text-[11px] font-display text-zinc-400/80">
         {beat < 5
           ? lang === "bn"
-            ? "পরের দৃশ্যে যেতে ট্যাপ করুন বা SPACE চাপুন"
-            : "Tap anywhere or press SPACE for next scene"
-          : "DHAKA 30 · SURVIVAL SIMULATOR"}
+            ? "ট্যাপ করুন · পরের দৃশ্যের জন্য SPACE চাপুন"
+            : "TAP TO CONTINUE  ·  PRESS SPACE"
+          : "DHAKA 30  ·  SURVIVAL SIMULATOR"}
       </div>
     </div>
   );
