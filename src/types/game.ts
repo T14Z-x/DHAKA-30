@@ -28,6 +28,8 @@ export type ArchetypeId =
   | "rider"
   | "creator"
   | "founder"
+  | "rony"
+  | "kabir"
   | "puran_dhaka"
   | "expat"
   | "vlogger";

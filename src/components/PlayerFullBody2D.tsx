@@ -93,6 +93,24 @@ const HERO_2D_THEMES: Record<ArchetypeId, Hero2DTheme> = {
     pants: "#27272A",
     shoes: "#FAFAFA",
   },
+  rony: {
+    bgGlow: "#94A3B8",
+    skin: "#DFB18B",
+    hair: "#09090B",
+    top: "#7F1D1D",
+    topAccent: "#18181B",
+    pants: "#1E293B",
+    shoes: "#E4E4E7",
+  },
+  kabir: {
+    bgGlow: "#A855F7",
+    skin: "#E4B58D",
+    hair: "#09090B",
+    top: "#18181B",
+    topAccent: "#A855F7",
+    pants: "#09090B",
+    shoes: "#FACC15",
+  },
   puran_dhaka: {
     bgGlow: "#F59E0B",
     skin: "#E0B18B",
@@ -136,7 +154,10 @@ export function PlayerFullBody2D({
   const isScarf = archetypeId === "vlogger";
   const hasGlasses = archetypeId === "bachelor" || archetypeId === "bcs";
   const hasShades =
-    archetypeId === "creator" || archetypeId === "puran_dhaka" || archetypeId === "expat";
+    archetypeId === "creator" ||
+    archetypeId === "puran_dhaka" ||
+    archetypeId === "expat" ||
+    archetypeId === "kabir";
   const hasHelmet = archetypeId === "rider";
 
   return (
@@ -260,6 +281,15 @@ export function PlayerFullBody2D({
           <line x1="67" y1="65" x2="67" y2="82" stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round" />
         </>
       )}
+      {archetypeId === "rony" && (
+        <path d="M51 62L60 116L69 62H51Z" fill="#18181B" stroke="#09090B" strokeWidth="2" />
+      )}
+      {archetypeId === "kabir" && (
+        <>
+          <path d="M51 62L60 116L69 62H51Z" fill="#3B0764" stroke="#09090B" strokeWidth="2" />
+          <path d="M53 68C57 74 63 74 67 68" stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round" />
+        </>
+      )}
       {archetypeId === "vlogger" && (
         <>
           <circle cx="71" cy="79" r="4.5" fill="#18181B" stroke="#FACC15" strokeWidth="1.8" />
@@ -276,11 +306,18 @@ export function PlayerFullBody2D({
           <rect x="10" y="5.5" width="4" height="3.5" rx="0.8" fill="#FACC15" />
         </g>
       )}
-      {archetypeId === "bachelor" && (
+      {(archetypeId === "bachelor" || archetypeId === "rony") && (
         <g transform="translate(86, 90)">
           <rect width="16" height="18" rx="3" fill="#FEF3C7" stroke="#09090B" strokeWidth="2" />
           <rect x="2" y="6" width="12" height="10" rx="2" fill="#D97706" />
           <path d="M6 -3C5 -7 9 -7 8 -11 M11 -3C10 -7 14 -7 13 -11" stroke="#22D3EE" strokeWidth="1.6" strokeLinecap="round" />
+        </g>
+      )}
+      {archetypeId === "kabir" && (
+        <g transform="translate(86, 92)">
+          <circle cx="8" cy="6" r="5" fill="#FACC15" stroke="#09090B" strokeWidth="2" />
+          <line x1="8" y1="11" x2="8" y2="23" stroke="#E4E4E7" strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="8" y1="17" x2="13" y2="17" stroke="#E4E4E7" strokeWidth="2.2" />
         </g>
       )}
       {(archetypeId === "freelancer" || archetypeId === "founder") && (
@@ -309,6 +346,15 @@ export function PlayerFullBody2D({
           <line x1="11" y1="-10" x2="11" y2="0" stroke="#A1A1AA" strokeWidth="2.5" />
           <rect x="5" y="6" width="12" height="8" rx="2" fill="#FACC15" />
         </g>
+      )}
+      {archetypeId === "rony" && (
+        <path d="M51 62L60 116L69 62H51Z" fill="#18181B" stroke="#09090B" strokeWidth="2" />
+      )}
+      {archetypeId === "kabir" && (
+        <>
+          <path d="M51 62L60 116L69 62H51Z" fill="#3B0764" stroke="#09090B" strokeWidth="2" />
+          <path d="M53 68C57 74 63 74 67 68" stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round" />
+        </>
       )}
       {archetypeId === "vlogger" && (
         <g transform="translate(84, 82)">

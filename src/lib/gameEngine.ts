@@ -393,6 +393,34 @@ export function applyChoiceDelta(params: {
     notes.push(lang === "bn" ? "বার্ন রেট: -৳২৫০" : "Burn Rate: -৳250");
   }
 
+  // Rony (Tong Philosopher): +10% Peace on Social/Adda; Smoke Tax (-৳150 & -2% Energy) on Work/stressed turns
+  if (archetype.id === "rony") {
+    if (event.category === "social") {
+      peace += 10;
+      notes.push(lang === "bn" ? "টং নেটওয়ার্ক: +১০% শান্তি" : "Tong Intel: +10% Peace");
+    }
+    if (event.category === "work" || peace < 0) {
+      wallet -= 150;
+      energy -= 2;
+      notes.push(lang === "bn" ? "সিগারেট খরচ: -৳১৫০" : "Smoke Tax: -৳150");
+    }
+  }
+
+  // Kabir (Banani Nightlife): +10% Peace on Social/Food; +25% Social cash cost & -5% Energy on Commute
+  if (archetype.id === "kabir") {
+    if (event.category === "social" || event.category === "food") {
+      peace += 10;
+      if (event.category === "social" && wallet < 0) {
+        wallet = Math.round(wallet * 1.25);
+      }
+      notes.push(lang === "bn" ? "ভিআইপি কানেকশন: +১০% শান্তি" : "VIP Connections: +10% Peace");
+    }
+    if (event.category === "commute") {
+      energy -= 5;
+      notes.push(lang === "bn" ? "হ্যাংওভার ক্লান্তি: -৫% এনার্জি" : "Hangover Drain: -5% Energy");
+    }
+  }
+
   // Zayan (Returning Expat): +৳1,200 consulting bonus on Work; +30% Tourist Tax on scams/commute/food!
   if (archetype.id === "expat") {
     if (event.category === "work") {

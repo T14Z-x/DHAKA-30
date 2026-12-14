@@ -148,7 +148,7 @@ export function ArchetypeSelect({
       id: "free",
       label: t.modes.free.label,
       plainHint:
-        lang === "bn" ? "কাস্টম হিরো · ২০০+ কার্ড" : "Custom hero · All 200+ cards",
+        lang === "bn" ? "কাস্টম হিরো · ২৬০+ কার্ড" : "Custom hero · All 260+ cards",
       icon: <Shuffle className="h-3.5 w-3.5" />,
     },
   ];
@@ -386,11 +386,11 @@ export function ArchetypeSelect({
         <div className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-500 mb-1.5">
           {selectedMode === "free"
             ? lang === "bn"
-              ? "২. নিজের কাস্টম চরিত্র বানান (সব ২০০+ কার্ড আনলক!)"
-              : "2. BUILD YOUR CUSTOM HERO (ALL 200+ CARDS UNLOCKED!)"
+              ? "২. নিজের কাস্টম চরিত্র বানান (সব ২৬০+ কার্ড আনলক!)"
+              : "2. BUILD YOUR CUSTOM HERO (ALL 260+ CARDS UNLOCKED!)"
             : lang === "bn"
-            ? "২. আপনার চরিত্র বাছুন (১১ জন · আলাদা আলাদা গল্প)"
-            : "2. CHOOSE CHARACTER (11 HEROES · ROLE-SPECIFIC STORIES)"}
+            ? "২. আপনার চরিত্র বাছুন (১৩ জন · আলাদা আলাদা গল্প)"
+            : "2. CHOOSE CHARACTER (13 HEROES · ROLE-SPECIFIC STORIES)"}
         </div>
 
         {selectedMode === "free" ? (

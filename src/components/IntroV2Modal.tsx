@@ -154,6 +154,8 @@ const HERO_LINES: Record<ArchetypeId, T> = {
   rider: { bn: "গলির শর্টকাট আমার মুখস্থ!", en: "I know every alley shortcut!" },
   creator: { bn: "রিলস না হলে জীবন বৃথা!", en: "No reel, no life!" },
   founder: { bn: "বার্ন রেট বাড়ছে, পিচ চলছে!", en: "Burn rate climbing, pitching on!" },
+  rony: { bn: "টং-এর চা আর ধোঁয়াতেই সব সমাধান!", en: "Every Dhaka problem gets solved at the tong!" },
+  kabir: { bn: "রাত ২টার পর আসল ঢাকা শুরু!", en: "Real Dhaka starts after 2 AM!" },
   puran_dhaka: { bn: "নবাবি মেজাজ, কাচ্চির ভাগ বেশি!", en: "Nawabi mood, extra kacchi!" },
   expat: { bn: "ট্যাক্সিওয়ালা আমাকে চিনে ফেলেছে!", en: "The taxi driver has spotted me!" },
   vlogger: { bn: "আগে খাবো, তারপর রিভিউ!", en: "Eat first, review later!" },

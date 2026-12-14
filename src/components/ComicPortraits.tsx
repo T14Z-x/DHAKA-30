@@ -290,6 +290,56 @@ export function PlayerPortrait({
     );
   }
 
+  if (archetypeId === "rony") {
+    // Rony: Late-night Tong Philosopher — dark flannel over tee, messy hair, cool tired grin, subtle smoke curl
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Rony - Tong Philosopher">
+        <rect width="96" height="96" rx="10" fill="#18151B" />
+        <path d="M0 66L96 44V96H0V66Z" fill="#94A3B8" fillOpacity="0.18" />
+        {/* Open Flannel over Dark Tee */}
+        <path d="M14 96C17 75 30 67 48 67C66 67 79 75 82 96H14Z" fill="#7F1D1D" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M36 68L48 96L60 68H36Z" fill="#18181B" stroke="#09090B" strokeWidth="2.5" />
+        {/* Neck & Face */}
+        <rect x="41" y="57" width="14" height="12" rx="4" fill="#CFA07A" stroke="#09090B" strokeWidth="3" />
+        <path d="M29 41C29 27 37 19 48 19C59 19 67 27 67 41C67 54 59 62 48 62C37 62 29 54 29 41Z" fill="#DFB18B" stroke="#09090B" strokeWidth="3.5" />
+        {/* Messy Night-Owl Hair */}
+        <path d="M26 37C25 20 35 12 49 12C63 12 72 21 70 36C65 27 57 23 47 24L50 18L39 25C33 26 29 30 26 37Z" fill="#09090B" />
+        {/* Cool Half-Lidded Eyes */}
+        <circle cx="40" cy="42" r="2.2" fill="#09090B" />
+        <circle cx="56" cy="42" r="2.2" fill="#09090B" />
+        <path d="M36 39H44 M52 39H60" stroke="#09090B" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Smirk + Subtle Smoke Curl */}
+        <path d="M41 53C45 56 52 55 56 52" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M68 48C72 44 70 38 74 34" stroke="#CBD5E1" strokeOpacity="0.7" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (archetypeId === "kabir") {
+    // Kabir: Banani Nightlife Regular — sleek black bomber jacket, tinted shades, confident party smirk
+    return (
+      <svg viewBox="0 0 96 96" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kabir - Banani Nightlife">
+        <rect width="96" height="96" rx="10" fill="#170E24" />
+        <path d="M0 64L96 42V96H0V64Z" fill="#A855F7" fillOpacity="0.24" />
+        {/* Black Bomber Jacket + Gold Chain */}
+        <path d="M14 96C17 75 30 67 48 67C66 67 79 75 82 96H14Z" fill="#18181B" stroke="#09090B" strokeWidth="3.5" />
+        <path d="M38 68L48 96L58 68H38Z" fill="#3B0764" stroke="#09090B" strokeWidth="2.2" />
+        <path d="M40 72C45 78 51 78 56 72" stroke="#FACC15" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Neck & Face */}
+        <rect x="41" y="57" width="14" height="12" rx="4" fill="#D4A378" stroke="#09090B" strokeWidth="3" />
+        <path d="M29 41C29 27 37 19 48 19C59 19 67 27 67 41C67 54 59 62 48 62C37 62 29 54 29 41Z" fill="#E4B58D" stroke="#09090B" strokeWidth="3.5" />
+        {/* Styled Party Hair */}
+        <path d="M27 36C26 20 36 12 49 12C63 12 71 20 70 35C64 25 55 22 45 23C37 24 31 28 27 36Z" fill="#09090B" />
+        {/* Tinted Purple/Gold Night Shades */}
+        <rect x="31" y="36" width="15" height="10" rx="3" fill="#581C87" stroke="#FACC15" strokeWidth="2.2" />
+        <rect x="50" y="36" width="15" height="10" rx="3" fill="#581C87" stroke="#FACC15" strokeWidth="2.2" />
+        <path d="M46 40H50" stroke="#FACC15" strokeWidth="2.2" />
+        {/* Confident Grin */}
+        <path d="M41 53C45 57 52 57 56 52" stroke="#09090B" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   if (archetypeId === "expat") {
     // Zayan: Returning Expat — denim bomber jacket, passport lanyard, cool shades, polite confused smile
     return (
