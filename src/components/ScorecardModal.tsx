@@ -22,6 +22,10 @@ import {
 import { CustomAvatarPortrait, PlayerPortrait } from "@/components/ComicPortraits";
 import { DHAKA_AREA_MAP } from "@/data/dhakaAreas";
 import { formatNum, UI_STRINGS } from "@/data/i18n";
+import {
+  buildSalaryAutopsyRoast,
+  SECRET_ENDING_MAP,
+} from "@/data/secretEndings";
 import { STICKER_MAP } from "@/data/stickers";
 import {
   buildMoviePosterCopy,
@@ -577,6 +581,104 @@ export function ScorecardModal({
               ))}
             </div>
           )}
+
+          {/* Secret Dhaka Ending Banner */}
+          {summary.secretEndingId && SECRET_ENDING_MAP[summary.secretEndingId] && (() => {
+            const ending = SECRET_ENDING_MAP[summary.secretEndingId];
+            return (
+              <div className="rounded-xl bg-gradient-to-r from-amber-500/15 via-pink-500/15 to-violet-500/15 border border-amber-400/50 px-3 py-2 flex items-center gap-2.5">
+                <span className="text-xl leading-none shrink-0">{ending.emoji}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[9px] font-display font-black uppercase tracking-wider text-amber-300">
+                      {summary.newlyUnlockedEnding
+                        ? lang === "bn"
+                          ? "★ নতুন সিক্রেট এন্ডিং!"
+                          : "★ NEW SECRET ENDING!"
+                        : lang === "bn"
+                        ? "সিক্রেট এন্ডিং"
+                        : "SECRET ENDING"}
+                    </span>
+                  </div>
+                  <div className="font-display text-xs font-black text-zinc-50 leading-tight truncate">
+                    {ending.title[lang]}
+                  </div>
+                  <div className="text-[10px] text-zinc-300 leading-snug">
+                    {ending.subtitle[lang]}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* "Where Did My Salary Go?" Spending Autopsy */}
+          {summary.spending && (() => {
+            const sp = summary.spending;
+            const autopsy = buildSalaryAutopsyRoast(sp, lang);
+            if (autopsy.totalSpent <= 0) return null;
+            const buckets = [
+              { key: "housing" as const, emoji: "🏠", label: lang === "bn" ? "ভাড়া" : "Rent", color: "#F43F5E", val: sp.housing },
+              { key: "food" as const, emoji: "🍽️", label: lang === "bn" ? "খাওয়া" : "Food", color: "#F59E0B", val: sp.food },
+              { key: "commute" as const, emoji: "🚌", label: lang === "bn" ? "যাতায়াত" : "Commute", color: "#38BDF8", val: sp.commute },
+              { key: "scam" as const, emoji: "🎣", label: lang === "bn" ? "স্ক্যাম" : "Scam", color: "#A855F7", val: sp.scam },
+              { key: "social" as const, emoji: "🎉", label: lang === "bn" ? "আড্ডা" : "Social", color: "#EC4899", val: sp.social },
+              { key: "other" as const, emoji: "📦", label: lang === "bn" ? "অন্যান্য" : "Other", color: "#71717A", val: sp.other },
+            ]
+              .filter((b) => b.val > 0)
+              .sort((a, b) => b.val - a.val);
+
+            return (
+              <div className="rounded-xl bg-[#09090B] border border-zinc-800 px-3 py-2.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[9px] font-display font-extrabold uppercase tracking-wider text-zinc-400">
+                    {lang === "bn" ? "💸 বেতন গেল কই?" : "💸 WHERE DID MY SALARY GO?"}
+                  </span>
+                  <span className="font-display text-[10px] font-black text-rose-400">
+                    -৳{formatNum(autopsy.totalSpent, lang)}
+                  </span>
+                </div>
+
+                {/* Segmented spending bar */}
+                <div className="h-2 w-full rounded-full bg-zinc-900 overflow-hidden flex">
+                  {buckets.map((b) => (
+                    <div
+                      key={b.key}
+                      style={{
+                        width: `${Math.max(4, Math.round((b.val / autopsy.totalSpent) * 100))}%`,
+                        backgroundColor: b.color,
+                      }}
+                      title={`${b.label}: ৳${b.val}`}
+                    />
+                  ))}
+                </div>
+
+                {/* Top 3 spending pills */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {buckets.slice(0, 3).map((b) => {
+                    const pct = Math.round((b.val / autopsy.totalSpent) * 100);
+                    return (
+                      <span
+                        key={b.key}
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[9px] font-bold text-zinc-300"
+                      >
+                        <span
+                          className="h-1.5 w-1.5 rounded-full shrink-0"
+                          style={{ backgroundColor: b.color }}
+                        />
+                        <span>
+                          {b.emoji} {b.label} {formatNum(pct, lang)}%
+                        </span>
+                      </span>
+                    );
+                  })}
+                </div>
+
+                <p className="text-[10px] text-amber-300/90 font-semibold leading-snug">
+                  &ldquo;{autopsy.roast}&rdquo;
+                </p>
+              </div>
+            );
+          })()}
 
           {/* Share & Export Group */}
           <div className="space-y-2">

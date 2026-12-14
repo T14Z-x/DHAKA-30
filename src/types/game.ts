@@ -205,6 +205,31 @@ export interface HallOfFameEntry {
   area?: DhakaAreaId;
 }
 
+export type SpendingBucket = "food" | "commute" | "housing" | "scam" | "social" | "other";
+
+export interface SpendingBreakdown {
+  food: number;
+  commute: number;
+  housing: number;
+  scam: number;
+  social: number;
+  other: number;
+}
+
+export interface SecretEndingDef {
+  id: string;
+  emoji: string;
+  title: Record<Language, string>;
+  subtitle: Record<Language, string>;
+  hint: Record<Language, string>;
+}
+
+export interface KarmaMemory {
+  day: number;
+  labelEn: string;
+  labelBn: string;
+}
+
 export interface PlayerProfile {
   dailyStreak: number;
   lastDailyDate: string | null;
@@ -212,6 +237,7 @@ export interface PlayerProfile {
   totalWins: number;
   bestWallet: number;
   unlockedStickers: string[];
+  unlockedEndings?: string[];
   unlockedSecretHero: boolean;
   unlockedExpat?: boolean;
   unlockedVlogger?: boolean;
@@ -272,4 +298,7 @@ export interface RunSummary {
   customHero?: CustomHeroConfig;
   beatChallenger?: RivalryChallenge | null;
   dhakaArea?: DhakaAreaId;
+  secretEndingId?: string | null;
+  newlyUnlockedEnding?: boolean;
+  spending?: SpendingBreakdown;
 }

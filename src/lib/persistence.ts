@@ -10,6 +10,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   totalWins: 0,
   bestWallet: 0,
   unlockedStickers: [],
+  unlockedEndings: [],
   unlockedSecretHero: false,
   unlockedExpat: false,
   unlockedVlogger: false,
@@ -38,6 +39,9 @@ export function loadProfile(): PlayerProfile {
       bestWallet: parsed.bestWallet ?? 0,
       unlockedStickers: Array.isArray(parsed.unlockedStickers)
         ? parsed.unlockedStickers
+        : [],
+      unlockedEndings: Array.isArray(parsed.unlockedEndings)
+        ? parsed.unlockedEndings
         : [],
       unlockedSecretHero: Boolean(parsed.unlockedSecretHero),
       unlockedExpat: Boolean(parsed.unlockedExpat),

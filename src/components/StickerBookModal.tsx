@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Award, Crown, Flame, Lock, Trophy, X } from "lucide-react";
+import { Award, Crown, Film, Flame, Lock, Trophy, X } from "lucide-react";
 import { PlayerPortrait } from "@/components/ComicPortraits";
 import { ARCHETYPES } from "@/data/archetypes";
 import { DHAKA_AREA_MAP } from "@/data/dhakaAreas";
 import { formatNum, UI_STRINGS } from "@/data/i18n";
+import { SECRET_ENDINGS } from "@/data/secretEndings";
 import { STICKERS } from "@/data/stickers";
 import { Language, PlayerProfile } from "@/types/game";
 
@@ -21,10 +22,11 @@ export function StickerBookModal({
   lang,
   onClose,
 }: StickerBookModalProps) {
-  const [tab, setTab] = useState<"stickers" | "hall">("stickers");
+  const [tab, setTab] = useState<"stickers" | "endings" | "hall">("stickers");
   const t = UI_STRINGS[lang];
   const mastered = profile.masteredHeroes ?? [];
   const hall = profile.hallOfFame ?? [];
+  const unlockedEndings = profile.unlockedEndings ?? [];
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
@@ -40,6 +42,10 @@ export function StickerBookModal({
             <div className="font-display text-base sm:text-lg font-extrabold text-amber-400 tracking-wide">
               {tab === "stickers"
                 ? t.stickerBookTitle
+                : tab === "endings"
+                ? lang === "bn"
+                  ? "১০টি সিক্রেট ঢাকা এন্ডিং"
+                  : "10 Secret Dhaka Endings"
                 : lang === "bn"
                 ? "হল অব ফেম ও হিরো মাস্টারি"
                 : "Hall of Fame & Hero Mastery"}
@@ -48,6 +54,10 @@ export function StickerBookModal({
               <span>
                 🏅 {formatNum(profile.unlockedStickers.length, lang)}/
                 {formatNum(STICKERS.length, lang)}
+              </span>
+              <span>
+                🎬 {formatNum(unlockedEndings.length, lang)}/
+                {formatNum(SECRET_ENDINGS.length, lang)}
               </span>
               <span>
                 👑 {formatNum(mastered.length, lang)}/{formatNum(ARCHETYPES.length, lang)}
@@ -74,19 +84,19 @@ export function StickerBookModal({
           </button>
         </div>
 
-        {/* 2-Tab Switcher */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#09090B] border border-zinc-800 mb-3 shrink-0">
+        {/* 3-Tab Switcher */}
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#09090B] border border-zinc-800 mb-3 shrink-0">
           <button
             type="button"
             onClick={() => setTab("stickers")}
-            className={`h-8 rounded-lg font-display text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+            className={`h-8 rounded-lg font-display text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all ${
               tab === "stickers"
                 ? "bg-amber-400 text-zinc-950"
                 : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Award className="h-3.5 w-3.5" />
-            <span>
+            <Award className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
               {lang === "bn" ? "স্টিকার" : "Stickers"} (
               {formatNum(profile.unlockedStickers.length, lang)}/
               {formatNum(STICKERS.length, lang)})
@@ -94,17 +104,33 @@ export function StickerBookModal({
           </button>
           <button
             type="button"
+            onClick={() => setTab("endings")}
+            className={`h-8 rounded-lg font-display text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all ${
+              tab === "endings"
+                ? "bg-amber-400 text-zinc-950"
+                : "text-zinc-400 hover:text-zinc-100"
+            }`}
+          >
+            <Film className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
+              {lang === "bn" ? "এন্ডিং" : "Endings"} (
+              {formatNum(unlockedEndings.length, lang)}/
+              {formatNum(SECRET_ENDINGS.length, lang)})
+            </span>
+          </button>
+          <button
+            type="button"
             onClick={() => setTab("hall")}
-            className={`h-8 rounded-lg font-display text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+            className={`h-8 rounded-lg font-display text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all ${
               tab === "hall"
                 ? "bg-amber-400 text-zinc-950"
                 : "text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Trophy className="h-3.5 w-3.5" />
-            <span>
-              {lang === "bn" ? "হল অব ফেম" : "Hall of Fame"} (👑
-              {formatNum(mastered.length, lang)}/{formatNum(ARCHETYPES.length, lang)})
+            <Trophy className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
+              {lang === "bn" ? "সেরা" : "Hall"} (👑
+              {formatNum(mastered.length, lang)})
             </span>
           </button>
         </div>
@@ -150,6 +176,44 @@ export function StickerBookModal({
                     </div>
                     <p className="text-[10px] text-zinc-400 leading-snug mt-0.5">
                       {st.description[lang]}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : tab === "endings" ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto pr-1">
+            {SECRET_ENDINGS.map((end) => {
+              const unlocked = unlockedEndings.includes(end.id);
+              return (
+                <div
+                  key={end.id}
+                  className={`rounded-xl p-3 border-2 flex items-start gap-2.5 ${
+                    unlocked
+                      ? "bg-[#09090B] border-amber-400/70 shadow-[2px_2px_0px_#000]"
+                      : "bg-[#09090B]/50 border-zinc-800/80 opacity-65"
+                  }`}
+                >
+                  <div
+                    className={`h-9 w-9 rounded-lg flex items-center justify-center text-lg shrink-0 border ${
+                      unlocked
+                        ? "bg-amber-400/15 border-amber-400/50"
+                        : "bg-zinc-900 border-zinc-800 text-zinc-500"
+                    }`}
+                  >
+                    {unlocked ? end.emoji : <Lock className="h-4 w-4" />}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-display text-xs font-extrabold text-zinc-100 leading-tight">
+                      {unlocked
+                        ? end.title[lang]
+                        : lang === "bn"
+                        ? "??? (লকড এন্ডিং)"
+                        : "??? (Locked Ending)"}
+                    </div>
+                    <p className="text-[10px] text-zinc-400 leading-snug mt-0.5">
+                      {unlocked ? end.subtitle[lang] : `💡 ${end.hint[lang]}`}
                     </p>
                   </div>
                 </div>

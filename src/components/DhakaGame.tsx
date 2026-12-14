@@ -2,6 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArchetypeSelect } from "@/components/ArchetypeSelect";
+import { DhakaNewsTicker } from "@/components/DhakaNewsTicker";
+import {
+  DhakaPhoneInterrupt,
+  PhoneInterruptKind,
+} from "@/components/DhakaPhoneInterrupt";
 import { EventCard } from "@/components/EventCard";
 import { HudBar } from "@/components/HudBar";
 import { IntroTrailerModal } from "@/components/IntroTrailerModal";
@@ -25,6 +30,7 @@ import { EVENTS_BN } from "@/data/eventsBn";
 import { UI_STRINGS } from "@/data/i18n";
 import { POCKET_ITEM_MAP } from "@/data/items";
 import { evaluateDailyQuests } from "@/data/questsAndThemes";
+import { evaluateSecretEnding } from "@/data/secretEndings";
 import {
   applyChoiceDelta,
   checkDefeatReason,
@@ -56,6 +62,7 @@ import {
   EventChoice,
   GameEvent,
   GameMode,
+  KarmaMemory,
   Language,
   MiniGameType,
   MutatorId,
@@ -68,6 +75,8 @@ import {
   RunHighlight,
   RunSummary,
   ScheduledChain,
+  SpendingBreakdown,
+  SpendingBucket,
   UiThemeId,
 } from "@/types/game";
 
@@ -76,8 +85,108 @@ type ScreenState =
   | "route"
   | "playing"
   | "minigame"
+  | "phone"
   | "pitstop"
   | "summary";
+
+function createEmptySpending(): SpendingBreakdown {
+  return {
+    food: 0,
+    commute: 0,
+    housing: 0,
+    scam: 0,
+    social: 0,
+    other: 0,
+  };
+}
+
+function categoryToSpendingBucket(
+  category: GameEvent["category"]
+): SpendingBucket {
+  if (
+    category === "food" ||
+    category === "commute" ||
+    category === "housing" ||
+    category === "scam" ||
+    category === "social"
+  ) {
+    return category;
+  }
+  return "other";
+}
+
+function getPhoneInterruptForDay(
+  day: number,
+  mode: GameMode,
+  isEndless: boolean,
+  rng: SeededRNG
+): PhoneInterruptKind | null {
+  if (isEndless && day > 30) {
+    if (day % 7 === 0) {
+      const kinds: PhoneInterruptKind[] = [
+        "ammu_call",
+        "scam_call",
+        "messenger_kacchi",
+      ];
+      return kinds[Math.floor(rng.next() * kinds.length)];
+    }
+    return null;
+  }
+  if (mode === "sprint") {
+    if (day === 25) return rng.next() < 0.5 ? "scam_call" : "ammu_call";
+    return null;
+  }
+  if (day === 7) return rng.next() < 0.5 ? "ammu_call" : "messenger_kacchi";
+  if (day === 18) return rng.next() < 0.55 ? "scam_call" : "messenger_kacchi";
+  return null;
+}
+
+function buildKarmaFlashbackEvent(
+  memory: KarmaMemory,
+  lang: Language
+): GameEvent {
+  return {
+    id: `karma_flashback_${memory.day}`,
+    phase: "mid",
+    category: "chain",
+    isChainOnly: true,
+    location: lang === "bn" ? "ঢাকা কর্মফল এক্সপ্রেস" : "Dhaka Karma Express",
+    title:
+      lang === "bn"
+        ? `⚡ দিন ${memory.day}-এর কথা মনে আছে?`
+        : `⚡ REMEMBER DAY ${memory.day}?`,
+    description:
+      lang === "bn"
+        ? `দিন ${memory.day}-এ আপনি "${memory.labelBn}" বেছে নিয়েছিলেন। আজ রাস্তায় সেই মানুষটিই আপনাকে চিনে ফেলেছে—হাতে গরম কাচ্চির প্যাকেট আর ৳১,৫০০ উপহার!`
+        : `Back on Day ${memory.day} you chose "${memory.labelEn}". Today that exact person spots you in Dhaka—holding hot Kacchi and ৳1,500 as a thank-you!`,
+    choices: [
+      {
+        id: "karma_accept",
+        label:
+          lang === "bn"
+            ? "হাসিমুখে গিফট ও কাচ্চি নিন! (+৳১,৫০০)"
+            : "Accept the gift & Kacchi happily! (+৳1,500)",
+        delta: { wallet: 1500, energy: 15, peace: 15, streetSmarts: 5 },
+        outcome:
+          lang === "bn"
+            ? "ভালো কাজের ফল ঢাকায় কখনো বৃথা যায় না! পেট আর পকেট দুই-ই ভরল!"
+            : "Good Dhaka karma always comes back! Wallet and stomach both full!",
+      },
+      {
+        id: "karma_humble",
+        label:
+          lang === "bn"
+            ? "টাকা ফিরিয়ে শুধু এক কাপ চা খান (+২৫% শান্তি)"
+            : "Decline cash, share tea & blessings (+25% Peace)",
+        delta: { energy: 15, peace: 25, streetSmarts: 10 },
+        outcome:
+          lang === "bn"
+            ? "এক কাপ মালাই চা আর মন ভরা দোয়া—ঢাকার সবচেয়ে বড় সম্পদ!"
+            : "One cup of Malai Cha and pure blessings—priceless Dhaka energy!",
+      },
+    ],
+  };
+}
 
 const TOTAL_DAYS = 30;
 
@@ -164,7 +273,10 @@ export function DhakaGame({
   const [pocketItems, setPocketItems] = useState<PocketItemId[]>([]);
   const [pitstopOffers, setPitstopOffers] = useState<PocketItemId[]>([]);
   const [activeMiniGame, setActiveMiniGame] = useState<MiniGameType | null>(null);
+  const [activePhoneInterrupt, setActivePhoneInterrupt] =
+    useState<PhoneInterruptKind | null>(null);
   const [miniGameOutcome, setMiniGameOutcome] = useState<MiniGameResult | null>(null);
+  const [newsHeadlines, setNewsHeadlines] = useState<string[]>([]);
   const [flowDaysLeft, setFlowDaysLeft] = useState<number>(0);
   const [quip, setQuip] = useState<string | null>(null);
   const [currentEvent, setCurrentEvent] = useState<GameEvent | null>(null);
@@ -198,6 +310,10 @@ export function DhakaGame({
   const startingWalletRef = useRef<number>(9500);
   const biggestWinRef = useRef<number>(0);
   const biggestLossRef = useRef<number>(0);
+  const spendingRef = useRef<SpendingBreakdown>(createEmptySpending());
+  const foodTurnsRef = useRef<number>(0);
+  const karmaMemoryRef = useRef<KarmaMemory | null>(null);
+  const karmaTriggeredRef = useRef<boolean>(false);
   const peakWalletRef = useRef<number>(0);
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingNextStateRef = useRef<{
@@ -286,6 +402,18 @@ export function DhakaGame({
     []
   );
 
+  const pushNews = useCallback((headline: string) => {
+    setNewsHeadlines((prev) => [headline, ...prev].slice(0, 5));
+  }, []);
+
+  const recordSpending = useCallback(
+    (bucket: SpendingBucket, amountSpent: number) => {
+      if (amountSpent <= 0) return;
+      spendingRef.current[bucket] += amountSpent;
+    },
+    []
+  );
+
   const dealCardForDay = useCallback(
     (targetDay: number, activeArchId: ArchetypeId, endlessFlag = isEndless) => {
       const needsRouteChoice =
@@ -312,6 +440,23 @@ export function DhakaGame({
         pendingNpcEventsRef.current.push(scheduledNpcId);
       }
 
+      const phoneInterrupt = getPhoneInterruptForDay(
+        targetDay,
+        selectedMode,
+        endlessFlag,
+        rngRef.current
+      );
+      if (phoneInterrupt) {
+        setActivePhoneInterrupt(phoneInterrupt);
+        setActiveMiniGame(null);
+        setMiniGameOutcome(null);
+        setCurrentEvent(null);
+        setOutcome(null);
+        setScreen("phone");
+        soundEngine.playDangerAlert();
+        return;
+      }
+
       const miniGame = getMiniGameForDay(
         targetDay,
         selectedMode,
@@ -320,11 +465,39 @@ export function DhakaGame({
       );
       if (miniGame) {
         setActiveMiniGame(miniGame);
+        setActivePhoneInterrupt(null);
         setMiniGameOutcome(null);
         setCurrentEvent(null);
         setOutcome(null);
         setScreen("minigame");
         soundEngine.playDangerAlert();
+        return;
+      }
+
+      // Karma Flashback: 5-8 days after an early positive move, reward the player!
+      const karmaMem = karmaMemoryRef.current;
+      const isBossDay = targetDay === 10 || targetDay === 20 || targetDay === 30;
+      if (
+        karmaMem &&
+        !karmaTriggeredRef.current &&
+        !isBossDay &&
+        targetDay >= karmaMem.day + 5 &&
+        targetDay <= karmaMem.day + 8
+      ) {
+        karmaTriggeredRef.current = true;
+        const flashbackEvent = buildKarmaFlashbackEvent(karmaMem, lang);
+        setActiveMiniGame(null);
+        setActivePhoneInterrupt(null);
+        setMiniGameOutcome(null);
+        setCurrentEvent(flashbackEvent);
+        setOutcome(null);
+        setScreen("playing");
+        soundEngine.playCashGain();
+        pushNews(
+          lang === "bn"
+            ? `কর্মফল: দিন ${karmaMem.day}-এর ভালো কাজের পুরস্কার আজ হাতেনাতে মিলল!`
+            : `KARMA: A kind move from Day ${karmaMem.day} just came back to bless a Dhaka local!`
+        );
         return;
       }
 
@@ -367,6 +540,7 @@ export function DhakaGame({
       }
 
       setActiveMiniGame(null);
+      setActivePhoneInterrupt(null);
       setMiniGameOutcome(null);
       setCurrentEvent(event);
       setOutcome(null);
@@ -381,7 +555,7 @@ export function DhakaGame({
         soundEngine.playCardDeal();
       }
     },
-    [activeMutators, communityCards, isEndless, lang, pickQuip, selectedMode]
+    [activeMutators, communityCards, isEndless, lang, pickQuip, pushNews, selectedMode]
   );
 
   const startRun = useCallback(() => {
@@ -425,12 +599,18 @@ export function DhakaGame({
     biggestWinRef.current = 0;
     biggestLossRef.current = 0;
     peakWalletRef.current = startRes.wallet;
+    spendingRef.current = createEmptySpending();
+    foodTurnsRef.current = 0;
+    karmaMemoryRef.current = null;
+    karmaTriggeredRef.current = false;
     pendingNextStateRef.current = null;
 
     setDay(startDay);
     setIsEndless(false);
     setResources(startRes);
     setPocketItems(activeId === "doctor" ? ["orsaline"] : []);
+    setActivePhoneInterrupt(null);
+    setNewsHeadlines([]);
     setFlowDaysLeft(0);
     setQuip(null);
     setMaxWallet(Math.max(startRes.wallet, selectedMode === "sprint" ? 6000 : 20000));
@@ -574,12 +754,32 @@ export function DhakaGame({
         .sort((a, b) => b.daysSurvived - a.daysSurvived || b.wallet - a.wallet)
         .slice(0, 5);
 
+      const secretEndingId = evaluateSecretEnding({
+        won,
+        day: finalDay,
+        mode: selectedMode,
+        finalResources,
+        scamsDodged: scamsDodgedRef.current,
+        gamblesWon: gamblesWonRef.current,
+        foodTurns: foodTurnsRef.current,
+        karmaTriggered: karmaTriggeredRef.current,
+        mutatorsCount: activeMutators.length,
+      });
+      const prevEndings = updatedProfile.unlockedEndings ?? [];
+      const newlyUnlockedEnding =
+        Boolean(secretEndingId) && !prevEndings.includes(secretEndingId!);
+      const nextEndings =
+        secretEndingId && newlyUnlockedEnding
+          ? [...prevEndings, secretEndingId]
+          : prevEndings;
+
       updatedProfile = {
         ...updatedProfile,
         unlockedStickers: [
           ...updatedProfile.unlockedStickers,
           ...newlyUnlockedStickers,
         ],
+        unlockedEndings: nextEndings,
         unlockedSecretHero: updatedProfile.unlockedSecretHero || won,
         unlockedExpat,
         unlockedVlogger,
@@ -635,6 +835,9 @@ export function DhakaGame({
         customHero: selectedMode === "free" ? customHero : undefined,
         beatChallenger: rivalry,
         dhakaArea: updatedProfile.dhakaArea ?? "mirpur",
+        secretEndingId,
+        newlyUnlockedEnding,
+        spending: { ...spendingRef.current },
       });
       setScreen("summary");
 
@@ -827,6 +1030,22 @@ export function DhakaGame({
       if ((appliedDelta.wallet ?? 0) < 0 && Math.abs(appliedDelta.wallet ?? 0) > biggestLossRef.current) {
         biggestLossRef.current = Math.abs(appliedDelta.wallet ?? 0);
       }
+      if ((appliedDelta.wallet ?? 0) < 0) {
+        const bucket: SpendingBucket =
+          activePhoneInterrupt === "scam_call"
+            ? "scam"
+            : activePhoneInterrupt === "messenger_kacchi"
+            ? "food"
+            : "other";
+        recordSpending(bucket, Math.abs(appliedDelta.wallet ?? 0));
+      }
+      if (activePhoneInterrupt) {
+        pushNews(
+          lang === "bn"
+            ? `ফোন অ্যালার্ট: ${result.punchline}`
+            : `PHONE ALERT: ${result.punchline}`
+        );
+      }
       highlightsRef.current.push({
         day,
         text: result.punchline,
@@ -866,7 +1085,7 @@ export function DhakaGame({
         advanceToNextDay();
       }, 3200);
     },
-    [advanceToNextDay, clearAdvanceTimer, day, lang, pickQuip, resources]
+    [activePhoneInterrupt, advanceToNextDay, clearAdvanceTimer, day, lang, pickQuip, pushNews, recordSpending, resources]
   );
 
   const handlePanicTimeout = useCallback(() => {
@@ -1036,6 +1255,58 @@ export function DhakaGame({
       if ((appliedDelta.wallet ?? 0) < 0 && Math.abs(appliedDelta.wallet ?? 0) > biggestLossRef.current) {
         biggestLossRef.current = Math.abs(appliedDelta.wallet ?? 0);
       }
+      if ((appliedDelta.wallet ?? 0) < 0) {
+        recordSpending(
+          categoryToSpendingBucket(currentEvent.category),
+          Math.abs(appliedDelta.wallet ?? 0)
+        );
+      }
+      if (currentEvent.category === "food" || choice.isStreetFood) {
+        foodTurnsRef.current += 1;
+      }
+
+      // Record an early kind/smart move for the Dhaka Karma Flashback 5-8 days later
+      if (
+        !karmaMemoryRef.current &&
+        day <= 16 &&
+        !currentEvent.isBoss &&
+        !currentEvent.isChainOnly &&
+        ((appliedDelta.peace ?? 0) >= 8 || dodgedScam)
+      ) {
+        const bnCh = EVENTS_BN[currentEvent.id]?.choices[choice.id];
+        karmaMemoryRef.current = {
+          day,
+          labelEn: choice.label,
+          labelBn: bnCh?.label ?? choice.label,
+        };
+      }
+
+      // Push reactive Breaking News headline for Living Dhaka News Ticker
+      if (dodgedScam) {
+        pushNews(
+          lang === "bn"
+            ? "ব্রেকিং: ভুয়া স্ক্যামারকে লাইভ ধরাশায়ী করলেন এক ঢাকাইয়া!"
+            : "BREAKING: Local Dhaka survivor outsmarts scammer live!"
+        );
+      } else if ((appliedDelta.wallet ?? 0) >= 1500) {
+        pushNews(
+          lang === "bn"
+            ? `অর্থনীতি: এক দিনেই +৳${(appliedDelta.wallet ?? 0).toLocaleString("en-IN")} কামাই—এলাকায় শোরগোল!`
+            : `ECONOMY: Sudden +৳${(appliedDelta.wallet ?? 0).toLocaleString("en-IN")} hustle payday shakes Dhaka!`
+        );
+      } else if ((appliedDelta.wallet ?? 0) <= -1500) {
+        pushNews(
+          lang === "bn"
+            ? `খরচ অ্যালার্ট: এক ধাক্কায় ৳${Math.abs(appliedDelta.wallet ?? 0).toLocaleString("en-IN")} গায়েব—মাস শেষ নিয়ে উদ্বেগ!`
+            : `BUDGET ALERT: ৳${Math.abs(appliedDelta.wallet ?? 0).toLocaleString("en-IN")} vanished in one Dhaka crisis!`
+        );
+      } else if (nextResources.wallet > 0 && nextResources.wallet < 1200) {
+        pushNews(
+          lang === "bn"
+            ? `জরুরি: পকেটে মাত্র ৳${nextResources.wallet.toLocaleString("en-IN")}—ডাল-ভাত জোগাড়ই এখন মিশন!`
+            : `URGENT: Down to ৳${nextResources.wallet.toLocaleString("en-IN")}—extreme Dhaka survival mode!`
+        );
+      }
 
       // Record memorable Run Highlights for the viral end-of-run card!
       if (itemSavedNote) {
@@ -1167,6 +1438,8 @@ export function DhakaGame({
       outcome,
       pickQuip,
       pocketItems,
+      pushNews,
+      recordSpending,
       resources,
       selectedArchetypeId,
     ]
@@ -1333,6 +1606,7 @@ export function DhakaGame({
       {(screen === "route" ||
         screen === "playing" ||
         screen === "minigame" ||
+        screen === "phone" ||
         screen === "pitstop") && (
         <HudBar
           day={day}
@@ -1393,7 +1667,15 @@ export function DhakaGame({
         />
       )}
 
-      {screen === "minigame" && miniGameOutcome && (
+      {screen === "phone" && activePhoneInterrupt && !miniGameOutcome && (
+        <DhakaPhoneInterrupt
+          kind={activePhoneInterrupt}
+          lang={lang}
+          onComplete={handleMiniGameComplete}
+        />
+      )}
+
+      {(screen === "minigame" || screen === "phone") && miniGameOutcome && (
         <div className="w-full max-w-xl mx-auto px-4 flex-1 flex flex-col justify-center min-h-0">
           <button
             type="button"
@@ -1436,6 +1718,13 @@ export function DhakaGame({
           onBuy={handlePitstopBuy}
           onSkip={handlePitstopSkip}
         />
+      )}
+
+      {(screen === "playing" ||
+        screen === "minigame" ||
+        screen === "phone" ||
+        screen === "pitstop") && (
+        <DhakaNewsTicker headlines={newsHeadlines} lang={lang} />
       )}
 
       {screen === "summary" && summary && (
