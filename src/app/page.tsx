@@ -62,7 +62,7 @@ export async function generateMetadata({
 }
 
 export default function HomePage() {
-  // Runtime switch: INTRO_VARIANT=v2 previews the alternative intro (used on port 3001).
-  const introVariant = process.env.INTRO_VARIANT === "v2" ? "v2" : "v1";
+  // Hybrid Intro (v2) is now the default; set INTRO_VARIANT=v1 to fall back to the original trailer.
+  const introVariant = process.env.INTRO_VARIANT === "v1" ? "v1" : "v2";
   return <DhakaGame introVariant={introVariant} />;
 }

@@ -121,7 +121,7 @@ function getMiniGameForDay(
 }
 
 export function DhakaGame({
-  introVariant = "v1",
+  introVariant = "v2",
 }: {
   introVariant?: "v1" | "v2";
 }) {
@@ -216,8 +216,9 @@ export function DhakaGame({
       const beat = params.get("beat");
       if (
         !beat &&
-        (introVariant === "v2" ||
-          !window.localStorage.getItem("dhaka30_intro_seen_v1"))
+        !window.localStorage.getItem(
+          introVariant === "v2" ? "dhaka30_intro_seen_v2" : "dhaka30_intro_seen_v1"
+        )
       ) {
         setShowTrailer(true);
       }
@@ -1495,6 +1496,13 @@ export function DhakaGame({
           <IntroV2Modal
             lang={lang}
             onFinish={() => {
+              if (typeof window !== "undefined") {
+                try {
+                  window.localStorage.setItem("dhaka30_intro_seen_v2", "1");
+                } catch {
+                  // ignore
+                }
+              }
               setShowTrailer(false);
             }}
           />

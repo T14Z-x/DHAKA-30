@@ -1229,7 +1229,7 @@ export function IntroV2Modal({ onFinish }: IntroV2ModalProps) {
       <div className="relative z-20 w-full bg-black px-3 sm:px-5 pt-3 pb-2">
         <div className="max-w-lg mx-auto flex items-center gap-2">
           <span className="shrink-0 px-1.5 py-0.5 rounded bg-gradient-to-r from-pink-500 to-amber-400 text-zinc-950 font-display text-[9px] font-black tracking-widest">
-            HYBRID
+            {l === "bn" ? "ঢাকা ৩০" : "DHAKA 30"}
           </span>
           <div className="flex-1 flex items-center gap-1">
             {Array.from({ length: TOTAL_SCENES }).map((_, i) => (
