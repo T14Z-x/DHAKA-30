@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { PlayerPortrait } from "@/components/ComicPortraits";
 import { CustomHeroBuilder } from "@/components/CustomHeroBuilder";
+import { PlayerFullBody2D } from "@/components/PlayerFullBody2D";
 import { ARCHETYPES, ARCHETYPE_MAP } from "@/data/archetypes";
 import { DHAKA_AREAS, getDhakaMidnightCountdown } from "@/data/dhakaAreas";
 import { formatNum, toBengaliDigits, UI_STRINGS } from "@/data/i18n";
@@ -92,6 +93,7 @@ export function ArchetypeSelect({
 }: ArchetypeSelectProps) {
   const [showHardcoreModal, setShowHardcoreModal] = useState(false);
   const [countdown, setCountdown] = useState<string>("");
+  const [waveKey, setWaveKey] = useState(0);
 
   useEffect(() => {
     setCountdown(getDhakaMidnightCountdown());
@@ -411,7 +413,10 @@ export function ArchetypeSelect({
                 <button
                   key={arch.id}
                   type="button"
-                  onClick={() => onSelectArchetype(arch.id)}
+                  onClick={() => {
+                    onSelectArchetype(arch.id);
+                    setWaveKey((k) => k + 1);
+                  }}
                   className={`relative rounded-xl px-1 py-1.5 sm:p-1.5 flex flex-col items-center justify-center text-center transition-all ${
                     active
                       ? "bg-[#1A1A20] border-2 border-amber-400 shadow-[3px_3px_0px_#000]"
@@ -457,30 +462,34 @@ export function ArchetypeSelect({
             })}
           </div>
 
-          {/* Selected Character Spotlight Card (Zero Ambiguity!) */}
-          <div className="rounded-2xl bg-[#121215] comic-panel p-3 sm:p-4 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2.5">
-                <div className="relative shrink-0 rounded-xl overflow-hidden border-2 border-zinc-200 shadow-[2px_2px_0px_#000]">
-                  <PlayerPortrait
-                    archetypeId={currentArch.id}
-                    mood={isSelectedLocked ? "normal" : "hyped"}
-                    className={`w-11 h-11 sm:w-14 sm:h-14 ${
-                      isSelectedLocked ? "opacity-80" : ""
-                    }`}
-                  />
-                  {isSelectedLocked && (
-                    <div className="absolute inset-0 bg-zinc-950/35 flex items-center justify-center">
-                      <span className="h-7 w-7 rounded-full bg-zinc-950/85 border-2 border-amber-400 flex items-center justify-center shadow">
-                        <Lock className="h-3.5 w-3.5 text-amber-400" />
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0">
+          {/* Selected Character Spotlight Card (2D Full-Body View + Highlighted Abilities!) */}
+          <div className="rounded-2xl bg-[#121215] comic-panel p-3 sm:p-4 flex flex-col justify-between gap-2.5">
+            {/* Top Split: Standing 2D Hero View + Identity & Color-Coded Meters */}
+            <div className="flex items-stretch gap-3">
+              {/* 2D Full-Body Character Showcase */}
+              <div className="relative shrink-0 w-24 sm:w-28 rounded-xl bg-gradient-to-b from-zinc-900 via-[#0C0C10] to-zinc-950 border-2 border-zinc-700/90 flex items-center justify-center p-1 overflow-hidden shadow-[inset_0_0_24px_rgba(250,204,21,0.08)]">
+                <PlayerFullBody2D
+                  archetypeId={currentArch.id}
+                  waveKey={waveKey}
+                  className={`w-20 h-32 sm:w-24 sm:h-36 ${
+                    isSelectedLocked ? "opacity-75" : ""
+                  }`}
+                />
+                {isSelectedLocked && (
+                  <div className="absolute inset-0 bg-zinc-950/35 flex items-center justify-center">
+                    <span className="h-8 w-8 rounded-full bg-zinc-950/90 border-2 border-amber-400 flex items-center justify-center shadow-lg">
+                      <Lock className="h-4 w-4 text-amber-400" />
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Right Details: Name + 4 Color-Coded Stat Bars */}
+              <div className="flex-1 min-w-0 flex flex-col justify-between">
+                <div>
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <h2 className="font-display text-sm sm:text-base font-extrabold text-zinc-50 leading-tight truncate">
-                      {currentLoc.characterName} — {currentLoc.name}
+                    <h2 className="font-display text-base sm:text-lg font-black text-amber-300 leading-tight truncate">
+                      {currentLoc.characterName}
                     </h2>
                     {isSelectedLocked && (
                       <span className="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/70 text-[9px] font-display font-black text-amber-300">
@@ -488,66 +497,96 @@ export function ArchetypeSelect({
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-zinc-400 truncate">
+                  <div className="font-display text-xs font-extrabold text-zinc-100 truncate">
+                    {currentLoc.name}
+                  </div>
+                  <p className="text-[10px] text-zinc-400 truncate">
                     {currentLoc.subtitle}
                   </p>
                 </div>
-              </div>
 
-              {/* 4 Clearly Labeled Starting Meters */}
-              <div className="grid grid-cols-4 gap-1 mb-2.5">
-                <div className="rounded-lg bg-[#09090B] border border-zinc-800 px-1.5 py-1 text-center">
-                  <div className="flex items-center justify-center gap-0.5 text-[9px] text-zinc-500">
-                    <Wallet className="h-2.5 w-2.5 shrink-0" />
-                    <span className="truncate">{t.meters.wallet}</span>
-                  </div>
-                  <div className="font-display text-[11px] sm:text-xs font-extrabold text-zinc-50 tabular-nums mt-0.5">
-                    ৳{formatNum(displayWallet, lang)}
-                  </div>
-                </div>
-                <div className="rounded-lg bg-[#09090B] border border-zinc-800 px-1.5 py-1 text-center">
-                  <div className="flex items-center justify-center gap-0.5 text-[9px] text-zinc-500">
-                    <Zap className="h-2.5 w-2.5 shrink-0" />
-                    <span className="truncate">{t.meters.energy}</span>
-                  </div>
-                  <div className="font-display text-[11px] sm:text-xs font-extrabold text-zinc-50 tabular-nums mt-0.5">
-                    {formatNum(currentArch.startingResources.energy, lang)}%
-                  </div>
-                </div>
-                <div className="rounded-lg bg-[#09090B] border border-zinc-800 px-1.5 py-1 text-center">
-                  <div className="flex items-center justify-center gap-0.5 text-[9px] text-zinc-500">
-                    <Brain className="h-2.5 w-2.5 shrink-0" />
-                    <span className="truncate">{t.meters.peace}</span>
-                  </div>
-                  <div className="font-display text-[11px] sm:text-xs font-extrabold text-zinc-50 tabular-nums mt-0.5">
-                    {formatNum(currentArch.startingResources.peace, lang)}%
-                  </div>
-                </div>
-                <div className="rounded-lg bg-[#09090B] border border-zinc-800 px-1.5 py-1 text-center">
-                  <div className="flex items-center justify-center gap-0.5 text-[9px] text-zinc-500">
-                    <Eye className="h-2.5 w-2.5 shrink-0" />
-                    <span className="truncate">{t.meters.streetSmarts}</span>
-                  </div>
-                  <div className="font-display text-[11px] sm:text-xs font-extrabold text-zinc-50 tabular-nums mt-0.5">
-                    {formatNum(currentArch.startingResources.streetSmarts, lang)}%
-                  </div>
+                {/* 4 Color-Coded Starting Meters with Mini Visual Bars */}
+                <div className="grid grid-cols-2 gap-1.5 mt-2">
+                  {[
+                    {
+                      icon: <Wallet className="h-2.5 w-2.5 text-amber-400 shrink-0" />,
+                      label: t.meters.wallet,
+                      val: `৳${formatNum(displayWallet, lang)}`,
+                      pct: Math.min(100, (displayWallet / 32000) * 100),
+                      bar: "bg-amber-400",
+                    },
+                    {
+                      icon: <Zap className="h-2.5 w-2.5 text-emerald-400 shrink-0" />,
+                      label: t.meters.energy,
+                      val: `${formatNum(currentArch.startingResources.energy, lang)}%`,
+                      pct: currentArch.startingResources.energy,
+                      bar: "bg-emerald-400",
+                    },
+                    {
+                      icon: <Brain className="h-2.5 w-2.5 text-sky-400 shrink-0" />,
+                      label: t.meters.peace,
+                      val: `${formatNum(currentArch.startingResources.peace, lang)}%`,
+                      pct: currentArch.startingResources.peace,
+                      bar: "bg-sky-400",
+                    },
+                    {
+                      icon: <Eye className="h-2.5 w-2.5 text-violet-400 shrink-0" />,
+                      label: t.meters.streetSmarts,
+                      val: `${formatNum(currentArch.startingResources.streetSmarts, lang)}%`,
+                      pct: currentArch.startingResources.streetSmarts,
+                      bar: "bg-violet-400",
+                    },
+                  ].map((st) => (
+                    <div
+                      key={st.label}
+                      className="rounded-lg bg-[#09090B] border border-zinc-800 px-2 py-1"
+                    >
+                      <div className="flex items-center justify-between gap-1 text-[9px]">
+                        <span className="flex items-center gap-1 text-zinc-400 truncate">
+                          {st.icon}
+                          <span className="truncate">{st.label}</span>
+                        </span>
+                        <span className="font-display text-[10px] font-black text-zinc-50 tabular-nums shrink-0">
+                          {st.val}
+                        </span>
+                      </div>
+                      <div className="h-1 w-full rounded-full bg-zinc-900 mt-1 overflow-hidden">
+                        <div
+                          className={`h-full ${st.bar}`}
+                          style={{ width: `${st.pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* Clear Strength & Weakness */}
-            <div className="space-y-1 text-[11px] sm:text-xs leading-snug">
-              <div className="text-emerald-400">
-                <span className="font-extrabold">
-                  + {currentLoc.perkTitle}:
-                </span>{" "}
-                {currentLoc.perkDescription}
+            {/* Highlighted Special Ability & Weakness Cards (Crystal Clear!) */}
+            <div className="space-y-1.5">
+              <div className="rounded-xl bg-emerald-500/12 border-2 border-emerald-500/50 px-2.5 py-2">
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-400 text-zinc-950 font-display text-[9px] font-black uppercase tracking-wider">
+                    ⚡ {lang === "bn" ? "বিশেষ ক্ষমতা" : "ABILITY"}
+                  </span>
+                  <span className="font-display text-xs font-black text-emerald-300 truncate">
+                    {currentLoc.perkTitle}
+                  </span>
+                </div>
+                <p className="text-[11px] sm:text-xs font-medium text-zinc-100 leading-snug">
+                  {currentLoc.perkDescription}
+                </p>
               </div>
-              <div className="text-zinc-400">
-                <span className="font-bold text-rose-400">
-                  − {lang === "bn" ? "চ্যালেঞ্জ:" : "Catch:"}
-                </span>{" "}
-                {currentLoc.drawbackDescription}
+
+              <div className="rounded-xl bg-rose-500/10 border-2 border-rose-500/40 px-2.5 py-1.5">
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <span className="px-1.5 py-0.5 rounded bg-rose-500 text-zinc-50 font-display text-[9px] font-black uppercase tracking-wider">
+                    ⚠ {lang === "bn" ? "দুর্বলতা" : "CATCH"}
+                  </span>
+                </div>
+                <p className="text-[11px] sm:text-xs font-medium text-rose-100/90 leading-snug">
+                  {currentLoc.drawbackDescription}
+                </p>
               </div>
             </div>
           </div>
