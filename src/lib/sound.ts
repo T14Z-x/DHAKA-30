@@ -357,6 +357,45 @@ class SoundEngine {
     osc.start(now);
     osc.stop(now + 0.045);
   }
+
+  /** Arcade / casino-style coin cascade + ascending jackpot fanfare */
+  playJackpotWin(): void {
+    this.vibrate([20, 25, 20, 25, 45]);
+    const ctx = this.getContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    // Rapid golden coin clinks + bright ascending major arpeggio
+    const coinNotes = [
+      987.77, // B5
+      1318.51, // E6
+      1174.66, // D6
+      1567.98, // G6
+      1318.51, // E6
+      1760.0, // A6
+      1975.53, // B6
+      2093.0, // C7
+    ];
+
+    coinNotes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = i >= 5 ? "triangle" : "sine";
+      const start = now + i * 0.065;
+      osc.frequency.setValueAtTime(freq, start);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.03, start + 0.08);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.09, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + (i === coinNotes.length - 1 ? 0.55 : 0.16));
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(start);
+      osc.stop(start + (i === coinNotes.length - 1 ? 0.58 : 0.18));
+    });
+  }
 }
 
 export const soundEngine = new SoundEngine();
