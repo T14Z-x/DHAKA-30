@@ -1,11 +1,13 @@
 import { EVENTS } from "@/data/events";
 import { EVENTS_BN } from "@/data/eventsBn";
+import { DHAKA_AREA_MAP } from "@/data/dhakaAreas";
 import { formatNum, toBengaliDigits, UI_STRINGS } from "@/data/i18n";
 import { POCKET_ITEMS } from "@/data/items";
 import { SeededRNG } from "@/lib/prng";
 import {
   Archetype,
   CustomHeroConfig,
+  DhakaAreaId,
   EventChoice,
   EventPhase,
   GameEvent,
@@ -87,7 +89,8 @@ export function pickNextEvent(
   rng: SeededRNG,
   mutators: MutatorId[] = [],
   mode: GameMode = "standard",
-  extraCommunityEvents: GameEvent[] = []
+  extraCommunityEvents: GameEvent[] = [],
+  routeArea?: DhakaAreaId
 ): { event: GameEvent; consumedChainId?: string } {
   const allEvents =
     extraCommunityEvents.length > 0 ? [...extraCommunityEvents, ...EVENTS] : EVENTS;
@@ -159,6 +162,9 @@ export function pickNextEvent(
     const owner = ev.exclusiveTo ?? ev.archetypeBias;
     if (mode !== "free" && owner === archetype.id) w *= 3.8;
     if (mutators.includes("monsoon") && ev.category === "weather") w *= 2.5;
+    if (routeArea) {
+      w *= DHAKA_AREA_MAP[routeArea].favoredCategories[ev.category] ?? 1;
+    }
     return w;
   });
 

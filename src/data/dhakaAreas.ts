@@ -1,10 +1,12 @@
 import { SeededRNG } from "@/lib/prng";
-import { DhakaAreaId, Language } from "@/types/game";
+import { DhakaAreaId, EventCategory, Language } from "@/types/game";
 
 export interface DhakaAreaDef {
   id: DhakaAreaId;
   name: Record<Language, string>;
   pride: Record<Language, string>;
+  routeHint: Record<Language, string>;
+  favoredCategories: Partial<Record<EventCategory, number>>;
 }
 
 export const DHAKA_AREAS: DhakaAreaDef[] = [
@@ -12,41 +14,57 @@ export const DHAKA_AREAS: DhakaAreaDef[] = [
     id: "mirpur",
     name: { en: "Mirpur", bn: "মিরপুর" },
     pride: { en: "Pride of Mirpur", bn: "মিরপুরের গর্ব" },
+    routeHint: { en: "Commutes and neighborhood bargains", bn: "যাতায়াত আর পাড়ার দরদাম" },
+    favoredCategories: { commute: 1.8, food: 1.25 },
   },
   {
     id: "dhanmondi",
     name: { en: "Dhanmondi", bn: "ধানমন্ডি" },
     pride: { en: "Pride of Dhanmondi", bn: "ধানমন্ডির গর্ব" },
+    routeHint: { en: "Food spots and social plans", bn: "খাবারের জায়গা আর আড্ডা" },
+    favoredCategories: { food: 1.7, social: 1.4 },
   },
   {
     id: "uttara",
     name: { en: "Uttara", bn: "উত্তরা" },
     pride: { en: "Pride of Uttara", bn: "উত্তরার গর্ব" },
+    routeHint: { en: "Long rides and work leads", bn: "দীর্ঘ যাতায়াত আর কাজের সুযোগ" },
+    favoredCategories: { commute: 1.6, work: 1.4 },
   },
   {
     id: "mohammadpur",
     name: { en: "Mohammadpur", bn: "মোহাম্মদপুর" },
     pride: { en: "Pride of Mohammadpur", bn: "মোহাম্মদপুরের গর্ব" },
+    routeHint: { en: "Street food and street smarts", bn: "স্ট্রিট ফুড আর রাস্তার বুদ্ধি" },
+    favoredCategories: { food: 1.5, scam: 1.25 },
   },
   {
     id: "puran_dhaka",
     name: { en: "Puran Dhaka", bn: "পুরান ঢাকা" },
     pride: { en: "Pride of Puran Dhaka", bn: "পুরান ঢাকার গর্ব" },
+    routeHint: { en: "Food, haggling, and old-city surprises", bn: "খাবার, দরদাম আর পুরান ঢাকার চমক" },
+    favoredCategories: { food: 1.8, social: 1.25 },
   },
   {
     id: "gulshan",
     name: { en: "Gulshan / Banani", bn: "গুলশান / বনানী" },
     pride: { en: "Pride of Gulshan", bn: "গুলশান-বনানীর গর্ব" },
+    routeHint: { en: "Career chances and costly comforts", bn: "কাজের সুযোগ আর খরুচে আরাম" },
+    favoredCategories: { work: 1.6, housing: 1.35 },
   },
   {
     id: "badda",
     name: { en: "Badda / Rampura", bn: "বাড্ডা / রামপুরা" },
     pride: { en: "Pride of Badda", bn: "বাড্ডা-রামপুরার গর্ব" },
+    routeHint: { en: "Traffic, weather, and local errands", bn: "জ্যাম, আবহাওয়া আর টুকিটাকি কাজ" },
+    favoredCategories: { commute: 1.5, weather: 1.35 },
   },
   {
     id: "motijheel",
     name: { en: "Motijheel / Khilgaon", bn: "মতিঝিল / খিলগাঁও" },
     pride: { en: "Pride of Khilgaon", bn: "খিলগাঁও-মতিঝিলের গর্ব" },
+    routeHint: { en: "Office hustle and money matters", bn: "অফিসের ব্যস্ততা আর টাকার হিসাব" },
+    favoredCategories: { work: 1.6, scam: 1.25 },
   },
 ];
 

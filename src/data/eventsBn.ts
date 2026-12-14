@@ -2,6 +2,7 @@ import { EVENTS_PACK_2_BN } from "@/data/eventsPack2Bn";
 import { EVENTS_PACK_3_BN } from "@/data/eventsPack3Bn";
 import { EVENTS_PACK_4_BN } from "@/data/eventsPack4Bn";
 import { EVENTS_PACK_5_BN } from "@/data/eventsPack5Bn";
+import { EVENTS_PACK_6_BN } from "@/data/eventsPack6Bn";
 
 export interface EventTranslation {
   title: string;
@@ -1157,4 +1158,5 @@ export const EVENTS_BN: Record<string, EventTranslation> = {
   ...EVENTS_PACK_3_BN,
   ...EVENTS_PACK_4_BN,
   ...EVENTS_PACK_5_BN,
+  ...EVENTS_PACK_6_BN,
 };

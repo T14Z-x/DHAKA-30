@@ -52,6 +52,7 @@ npm start
 ## Controls
 
 - Select a choice by clicking/tapping it, swiping the event card, or pressing **1**, **2**, or **3**.
+- Choose a neighborhood route by clicking/tapping it or pressing **1**, **2**, or **3**.
 - After an outcome, press **Enter** or **Space** to continue.
 - On the menu, press **Enter** to start a run.
 

@@ -1,4 +1,4 @@
-# DHAKA 30: SURVIVAL SIMULATOR — Complete Card Catalog (208 Cards)
+# DHAKA 30: SURVIVAL SIMULATOR — Complete Card Catalog (214 Cards)
 
 Generated from the live game deck (`src/data/events*.ts` & `src/data/events*Bn.ts`).
 
@@ -6,14 +6,27 @@ Generated from the live game deck (`src/data/events*.ts` & `src/data/events*Bn.t
 
 | Pack | Cards | Description |
 |---|---:|---|
+| **PACK 6** | 6 | Recurring NPCs and neighborhood favors |
 | **NEW (PACK 5)** | 56 | Pack 5 — NEW Expansion (Scams, Commute, Housing & Culture) |
 | **BASE** | 65 | Base Deck (Core Dhaka 30 + Bosses & Living Bills) |
 | **PACK 2** | 39 | Pack 2 — Urban Chaos & Hustle Expansion |
 | **PACK 3** | 20 | Pack 3 — Character Storylines & Extra Chains |
 | **PACK 4** | 28 | Pack 4 — New 6 Characters Exclusive Stories & Deep Lore |
-| **TOTAL** | **208** | All unique bilingual cards (EN + BN) |
-
+| **TOTAL** | **214** | All unique bilingual cards (EN + BN) |
 ---
+
+## Pack 6 — Recurring Neighbors (6 Cards)
+
+| ID | Title (EN) | শিরোনাম (BN) | Phase | Category | Role |
+|---|---|---|---|---|---|
+| `npc_tea_vendor_meet` | A Familiar Face at the Tea Stall | চায়ের দোকানে পরিচিত মুখ | early | social | Day 5 encounter; choice schedules a follow-up |
+| `npc_tea_vendor_returns_favor` | Anwar Keeps His Word | আনোয়ার কথা রেখেছে | early | chain | Follow-up for helping Anwar |
+| `npc_tea_vendor_remembers` | Anwar Has a Small Lead | আনোয়ারের ছোট্ট খবর | early | chain | Follow-up for moving on |
+| `npc_rickshaw_driver_meet` | Rafi's Rickshaw Has a Flat | রাফির রিকশার চাকা পাংচার | mid | commute | Day 17 encounter; choice schedules a follow-up |
+| `npc_rafi_repays_help` | Rafi Comes Through | রাফি কথা রাখল | mid | chain | Follow-up for helping Rafi |
+| `npc_rafi_crosses_paths` | Rafi Still Helps Out | রাফি তবু সাহায্য করল | mid | chain | Follow-up for moving on |
+
+Neighborhood route choices at the start of each ten-day stretch also nudge the event categories that appear during that stretch.
 
 ## Pack 5 — NEW Expansion (Scams, Commute, Housing & Culture) (56 Cards)
 

@@ -9,11 +9,18 @@ import { IntroV2Modal } from "@/components/IntroV2Modal";
 import { MiniGameCard, MiniGameResult } from "@/components/MiniGameCard";
 import { PitstopShop } from "@/components/PitstopShop";
 import { QuestsThemesModal } from "@/components/QuestsThemesModal";
+import { RouteSelect } from "@/components/RouteSelect";
 import { ScorecardModal } from "@/components/ScorecardModal";
 import { StickerBookModal } from "@/components/StickerBookModal";
 import { SubmitCardModal } from "@/components/SubmitCardModal";
 import { ARCHETYPE_MAP } from "@/data/archetypes";
-import { getChoiceCommunityPercent } from "@/data/dhakaAreas";
+import {
+  DHAKA_AREAS,
+  DHAKA_AREA_MAP,
+  getChoiceCommunityPercent,
+} from "@/data/dhakaAreas";
+import { NPC_ENCOUNTER_BY_DAY } from "@/data/eventsPack6";
+import { EVENTS } from "@/data/events";
 import { EVENTS_BN } from "@/data/eventsBn";
 import { UI_STRINGS } from "@/data/i18n";
 import { POCKET_ITEM_MAP } from "@/data/items";
@@ -64,7 +71,13 @@ import {
   UiThemeId,
 } from "@/types/game";
 
-type ScreenState = "menu" | "playing" | "minigame" | "pitstop" | "summary";
+type ScreenState =
+  | "menu"
+  | "route"
+  | "playing"
+  | "minigame"
+  | "pitstop"
+  | "summary";
 
 const TOTAL_DAYS = 30;
 
@@ -164,9 +177,13 @@ export function DhakaGame({
   const [showSubmitCard, setShowSubmitCard] = useState<boolean>(false);
   const [showTrailer, setShowTrailer] = useState<boolean>(false);
   const [communityCards, setCommunityCards] = useState<GameEvent[]>([]);
+  const [routeOffers, setRouteOffers] = useState<DhakaAreaId[]>([]);
 
   // Mutable refs for deterministic run tracking
   const rngRef = useRef<SeededRNG>(new SeededRNG("init"));
+  const routeAreaRef = useRef<DhakaAreaId | null>(null);
+  const lastRouteChoiceDayRef = useRef<number>(0);
+  const pendingNpcEventsRef = useRef<string[]>([]);
   const usedEventsRef = useRef<Set<string>>(new Set());
   const chainsRef = useRef<ScheduledChain[]>([]);
   const scamsDodgedRef = useRef<number>(0);
@@ -270,6 +287,30 @@ export function DhakaGame({
 
   const dealCardForDay = useCallback(
     (targetDay: number, activeArchId: ArchetypeId, endlessFlag = isEndless) => {
+      const needsRouteChoice =
+        targetDay % 10 === 1 && lastRouteChoiceDayRef.current !== targetDay;
+      if (needsRouteChoice) {
+        setRouteOffers(
+          rngRef.current
+            .shuffle(DHAKA_AREAS)
+            .slice(0, 3)
+            .map((area) => area.id)
+        );
+        setCurrentEvent(null);
+        setOutcome(null);
+        setScreen("route");
+        return;
+      }
+
+      const scheduledNpcId = NPC_ENCOUNTER_BY_DAY[targetDay];
+      if (
+        scheduledNpcId &&
+        !usedEventsRef.current.has(scheduledNpcId) &&
+        !pendingNpcEventsRef.current.includes(scheduledNpcId)
+      ) {
+        pendingNpcEventsRef.current.push(scheduledNpcId);
+      }
+
       const miniGame = getMiniGameForDay(
         targetDay,
         selectedMode,
@@ -287,17 +328,35 @@ export function DhakaGame({
       }
 
       const activeArch = ARCHETYPE_MAP[activeArchId];
-      const { event, consumedChainId } = pickNextEvent(
-        targetDay,
-        usedEventsRef.current,
-        chainsRef.current,
-        activeArch,
-        rngRef.current,
-        activeMutators,
-        selectedMode,
-        communityCards
+      const hasDueStoryChain = chainsRef.current.some(
+        (chain) =>
+          chain.triggerDay <= targetDay &&
+          !usedEventsRef.current.has(chain.eventId)
       );
+      const forcedNpcId = pendingNpcEventsRef.current[0];
+      const forcedNpcEvent =
+        forcedNpcId &&
+        !hasDueStoryChain &&
+        !usedEventsRef.current.has(forcedNpcId)
+          ? EVENTS.find((event) => event.id === forcedNpcId)
+          : undefined;
+      const { event, consumedChainId } = forcedNpcEvent
+        ? { event: forcedNpcEvent }
+        : pickNextEvent(
+            targetDay,
+            usedEventsRef.current,
+            chainsRef.current,
+            activeArch,
+            rngRef.current,
+            activeMutators,
+            selectedMode,
+            communityCards,
+            routeAreaRef.current ?? undefined
+          );
 
+      if (forcedNpcEvent) {
+        pendingNpcEventsRef.current.shift();
+      }
       usedEventsRef.current.add(event.id);
       if (consumedChainId) {
         chainsRef.current = chainsRef.current.filter(
@@ -346,6 +405,10 @@ export function DhakaGame({
         : `dhaka30-${selectedMode}-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
 
     rngRef.current = new SeededRNG(seed);
+    routeAreaRef.current = null;
+    lastRouteChoiceDayRef.current = 0;
+    pendingNpcEventsRef.current = [];
+    setRouteOffers([]);
     usedEventsRef.current = new Set();
     chainsRef.current = [];
     scamsDodgedRef.current = 0;
@@ -387,6 +450,18 @@ export function DhakaGame({
     selectedArchetypeId,
     selectedMode,
   ]);
+
+  const handleChooseRoute = useCallback(
+    (areaId: DhakaAreaId) => {
+      if (screen !== "route" || !routeOffers.includes(areaId)) return;
+      soundEngine.playClick();
+      routeAreaRef.current = areaId;
+      lastRouteChoiceDayRef.current = day;
+      setRouteOffers([]);
+      dealCardForDay(day, effectiveArchetypeId, isEndless);
+    },
+    [day, dealCardForDay, effectiveArchetypeId, isEndless, routeOffers, screen]
+  );
 
   const finishRun = useCallback(
     (won: boolean, finalDay: number, finalResources: Resources, defeatReason: string | null) => {
@@ -1115,6 +1190,16 @@ export function DhakaGame({
         return;
       }
 
+      if (screen === "route") {
+        const routeIndex = ["1", "2", "3"].indexOf(e.key);
+        const areaId = routeOffers[routeIndex];
+        if (areaId) {
+          e.preventDefault();
+          handleChooseRoute(areaId);
+        }
+        return;
+      }
+
       if (screen !== "playing" || !currentEvent) return;
 
       if (outcome) {
@@ -1141,8 +1226,10 @@ export function DhakaGame({
   }, [
     advanceToNextDay,
     currentEvent,
+    handleChooseRoute,
     handleSelectChoice,
     outcome,
+    routeOffers,
     screen,
     showStickers,
     startRun,
@@ -1242,7 +1329,10 @@ export function DhakaGame({
         />
       )}
 
-      {(screen === "playing" || screen === "minigame" || screen === "pitstop") && (
+      {(screen === "route" ||
+        screen === "playing" ||
+        screen === "minigame" ||
+        screen === "pitstop") && (
         <HudBar
           day={day}
           totalDays={TOTAL_DAYS}
@@ -1267,6 +1357,15 @@ export function DhakaGame({
           onUseItem={handleUsePocketItem}
           canUseActiveItems={screen === "playing" && !outcome}
           onQuit={handleQuitToMenu}
+        />
+      )}
+
+      {screen === "route" && (
+        <RouteSelect
+          day={day}
+          offers={routeOffers.map((areaId) => DHAKA_AREA_MAP[areaId])}
+          lang={lang}
+          onChoose={handleChooseRoute}
         />
       )}
 

@@ -2,6 +2,7 @@ import { EVENTS_PACK_2 } from "@/data/eventsPack2";
 import { EVENTS_PACK_3 } from "@/data/eventsPack3";
 import { EVENTS_PACK_4 } from "@/data/eventsPack4";
 import { EVENTS_PACK_5 } from "@/data/eventsPack5";
+import { EVENTS_PACK_6 } from "@/data/eventsPack6";
 import { GameEvent } from "@/types/game";
 
 const BASE_EVENTS: GameEvent[] = [
@@ -1769,4 +1770,5 @@ export const EVENTS: GameEvent[] = [
   ...EVENTS_PACK_3,
   ...EVENTS_PACK_4,
   ...EVENTS_PACK_5,
+  ...EVENTS_PACK_6,
 ];
